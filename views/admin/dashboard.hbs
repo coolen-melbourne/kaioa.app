@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milana Premium – Markaziy ombor</title>
+
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+    <!-- Ionicons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+    <!-- Maxsus stil -->
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="warehouse-dashboard">
+        <!-- ASIDE (sidebar) – qisqa, filiallar va ombor menyusi -->
+        <aside class="warehouse-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <ion-icon name="business-outline"></ion-icon>
+                    <span>Milana<span class="light">Warehouse</span></span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active"><a href="#"><ion-icon name="home-outline"></ion-icon><span>Boshqaruv paneli</span></a></li>
+                    <li><a href="#"><ion-icon name="cube-outline"></ion-icon><span>Barcha tovarlar</span></a></li>
+                    <li><a href="#"><ion-icon name="git-branch-outline"></ion-icon><span>1-filial mahsulotlari</span></a></li>
+                    <li><a href="#"><ion-icon name="git-branch-outline"></ion-icon><span>2-filial mahsulotlari</span></a></li>
+                    <li><a href="#"><ion-icon name="stats-chart-outline"></ion-icon><span>Statistika</span></a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="logout-btn"><ion-icon name="log-out-outline"></ion-icon><span>Chiqish</span></a>
+            </div>
+        </aside>
+
+        <!-- ASOSIY KONTENT -->
+        <main class="warehouse-main">
+            <!-- Header (qidiruv va foydalanuvchi) -->
+            <header class="main-header">
+                <div class="menu-toggle"><ion-icon name="menu-outline"></ion-icon></div>
+                <div class="header-search">
+                    <ion-icon name="search-outline"></ion-icon>
+                    <input type="text" placeholder="Tovar nomi yoki filial bo‘yicha qidirish...">
+                </div>
+                <div class="header-actions">
+                    <div class="header-notification">
+                        <ion-icon name="notifications-outline"></ion-icon>
+                        <span class="badge">5</span>
+                    </div>
+                    <div class="header-user">
+                        <img src="https://ui-avatars.com/api/?name=Ombor+Mudiri&background=0f2027&color=fff" alt="User">
+                        <span>Ombor mudiri</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Asosiy dashboard qismi -->
+            <div class="dashboard-content">
+                <!-- Sarlavha va filial statistikasi -->
+                <div class="page-header">
+                    <h1>🏭 Markaziy ombor – umumiy holat</h1>
+                    <p>1-filial va 2-filialdan kelgan mahsulotlar yagona omborda jamlanadi</p>
+                </div>
+
+                <!-- KPI kartalari – filiallar va ombor -->
+                <div class="stats-grid">
+                    <!-- 1-filial kartasi -->
+                    <div class="stat-card branch-card branch-1">
+                        <div class="stat-icon">
+                            <ion-icon name="factory-outline"></ion-icon>
+                        </div>
+                        <div class="stat-info">
+                            <h3>🏭 1-filial ishlab chiqarish</h3>
+                            <p class="stat-value">3,256</p>
+                            <p class="stat-desc">jami ishlab chiqarilgan (oylik)</p>
+                            <div class="branch-detail">
+                                <span><ion-icon name="arrow-up-outline"></ion-icon> 12% o‘sish</span>
+                                <span>oxirgi 7 kunda: 845 dona</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2-filial kartasi -->
+                    <div class="stat-card branch-card branch-2">
+                        <div class="stat-icon">
+                            <ion-icon name="construct-outline"></ion-icon>
+                        </div>
+                        <div class="stat-info">
+                            <h3>⚙️ 2-filial ishlab chiqarish</h3>
+                            <p class="stat-value">2,890</p>
+                            <p class="stat-desc">jami ishlab chiqarilgan (oylik)</p>
+                            <div class="branch-detail">
+                                <span><ion-icon name="arrow-up-outline"></ion-icon> 8% o‘sish</span>
+                                <span>oxirgi 7 kunda: 712 dona</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jami ombor qoldig‘i (barcha filiallardan kelgan) -->
+                    <div class="stat-card total-card">
+                        <div class="stat-icon">
+                            <ion-icon name="cube-outline"></ion-icon>
+                        </div>
+                        <div class="stat-info">
+                            <h3>📦 Markaziy ombordagi tovarlar</h3>
+                            <p class="stat-value">8,432</p>
+                            <p class="stat-desc">barcha filiallardan kelgan mahsulotlar</p>
+                            <div class="branch-detail">
+                                <span>1-filialdan: 4,210</span>
+                                <span>2-filialdan: 4,222</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tovar turlari soni -->
+                    <div class="stat-card category-card">
+                        <div class="stat-icon">
+                            <ion-icon name="apps-outline"></ion-icon>
+                        </div>
+                        <div class="stat-info">
+                            <h3>📋 Tovar turlari</h3>
+                            <p class="stat-value">124</p>
+                            <p class="stat-desc">16 xil kategoriyada</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ikki qator: grafik va filiallar bo‘yicha taqsimot -->
+                <div class="charts-row">
+                    <!-- Kirim dinamikasi (oxirgi 7 kun) -->
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3><ion-icon name="trending-up-outline"></ion-icon> Oxirgi 7 kunlik kirim (filiallar bo‘yicha)</h3>
+                            <select class="chart-filter">
+                                <option>Haftalik</option>
+                                <option>Oylik</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-placeholder double-bars">
+                                <!-- 1-filial barlari (ko‘k) va 2-filial (yashil) -->
+                                <div class="bar-group">
+                                    <div class="bar" style="height: 70%; background: #1e3c72;" title="1-filial: 845 dona"></div>
+                                    <div class="bar" style="height: 60%; background: #2f855a;" title="2-filial: 712 dona"></div>
+                                    <span>Du</span>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar" style="height: 80%; background: #1e3c72;"></div>
+                                    <div class="bar" style="height: 75%; background: #2f855a;"></div>
+                                    <span>Se</span>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar" style="height: 65%; background: #1e3c72;"></div>
+                                    <div class="bar" style="height: 70%; background: #2f855a;"></div>
+                                    <span>Ch</span>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar" style="height: 90%; background: #1e3c72;"></div>
+                                    <div class="bar" style="height: 82%; background: #2f855a;"></div>
+                                    <span>Pa</span>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar" style="height: 55%; background: #1e3c72;"></div>
+                                    <div class="bar" style="height: 68%; background: #2f855a;"></div>
+                                    <span>Ju</span>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar" style="height: 78%; background: #1e3c72;"></div>
+                                    <div class="bar" style="height: 73%; background: #2f855a;"></div>
+                                    <span>Sha</span>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar" style="height: 82%; background: #1e3c72;"></div>
+                                    <div class="bar" style="height: 77%; background: #2f855a;"></div>
+                                    <span>Yak</span>
+                                </div>
+                            </div>
+                            <div class="legend">
+                                <span><span class="dot" style="background:#1e3c72;"></span> 1-filial</span>
+                                <span><span class="dot" style="background:#2f855a;"></span> 2-filial</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kategoriya bo‘yicha tovarlar (aylana diagramma o‘rniga soddaroq) -->
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3><ion-icon name="pie-chart-outline"></ion-icon> Kategoriya bo‘yicha taqsimot</h3>
+                        </div>
+                        <div class="chart-container">
+                            <div class="category-donut">
+                                <div class="donut-segment" style="--percent: 35; --color: #1e3c72;">Kremlar</div>
+                                <div class="donut-segment" style="--percent: 25; --color: #2f855a;">Soch mahsulotlari</div>
+                                <div class="donut-segment" style="--percent: 20; --color: #b794f4;">Yuz niqoblari</div>
+                                <div class="donut-segment" style="--percent: 12; --color: #fbbf24;">Tana losonlari</div>
+                                <div class="donut-segment" style="--percent: 8; --color: #f87171;">Boshqalar</div>
+                            </div>
+                            <!-- Soddaroq variant: ustunli diagramma -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filiallar bo‘yicha joriy ombor qoldig‘i jadvali -->
+                <div class="table-card">
+                    <div class="card-header">
+                        <h3><ion-icon name="clipboard-outline"></ion-icon> Ombor qoldig‘i (filiallar kesimida)</h3>
+                        <a href="#" class="view-all">Barcha tovarlar →</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="warehouse-table">
+                            <thead>
+                                <tr>
+                                    <th>Tovar nomi</th>
+                                    <th>Kategoriya</th>
+                                    <th>1-filialdan kelgan</th>
+                                    <th>2-filialdan kelgan</th>
+                                    <th>Jami omborda</th>
+                                    <th>Holat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Premium krem (Nur)</td>
+                                    <td>Yuz kremlari</td>
+                                    <td>340</td>
+                                    <td>210</td>
+                                    <td><strong>550</strong></td>
+                                    <td><span class="status available">Mavjud</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Soch yog‘i (Argan)</td>
+                                    <td>Soch mahsulotlari</td>
+                                    <td>128</td>
+                                    <td>256</td>
+                                    <td><strong>384</strong></td>
+                                    <td><span class="status available">Mavjud</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Yuz niqobi (Charcoal)</td>
+                                    <td>Niqoblar</td>
+                                    <td>0</td>
+                                    <td>89</td>
+                                    <td><strong>89</strong></td>
+                                    <td><span class="status low">Kam</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Tana skrabi</td>
+                                    <td>Tana parvarishi</td>
+                                    <td>412</td>
+                                    <td>300</td>
+                                    <td><strong>712</strong></td>
+                                    <td><span class="status available">Mavjud</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Set (3in1) sovg‘a</td>
+                                    <td>Setlar</td>
+                                    <td>55</td>
+                                    <td>42</td>
+                                    <td><strong>97</strong></td>
+                                    <td><span class="status available">Mavjud</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Ko‘pikli loson</td>
+                                    <td>Losonlar</td>
+                                    <td>201</td>
+                                    <td>187</td>
+                                    <td><strong>388</strong></td>
+                                    <td><span class="status available">Mavjud</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Himoya kremi (SPF 50)</td>
+                                    <td>Yuz kremlari</td>
+                                    <td>10</td>
+                                    <td>5</td>
+                                    <td><strong>15</strong></td>
+                                    <td><span class="status critical">Tanqis</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Filiallar bo‘yicha qisqacha xulosa kartalari -->
+                <div class="branch-summary">
+                    <div class="summary-card branch-1">
+                        <h4>1-filial (ishlab chiqarish)</h4>
+                        <p><ion-icon name="checkmark-circle-outline"></ion-icon> So‘nggi yuklama: 2 soat oldin</p>
+                        <p>📦 Kelgan tovarlar (haftalik): 1,204 dona</p>
+                        <p>⭐ Eng ko‘p mahsulot: <strong>Kremlar</strong> (560 dona)</p>
+                    </div>
+                    <div class="summary-card branch-2">
+                        <h4>2-filial (ishlab chiqarish)</h4>
+                        <p><ion-icon name="checkmark-circle-outline"></ion-icon> So‘nggi yuklama: 5 soat oldin</p>
+                        <p>📦 Kelgan tovarlar (haftalik): 1,012 dona</p>
+                        <p>⭐ Eng ko‘p mahsulot: <strong>Soch yog‘i</strong> (420 dona)</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

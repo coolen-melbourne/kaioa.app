@@ -1,0 +1,433 @@
+/* public/css/login.css */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(145deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 460px;
+    margin: auto;
+}
+
+.login-card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 32px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    padding: 48px 40px;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.login-header h2 {
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.login-header p {
+    color: #5b6e7c;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+/* Xatolik xabari */
+.error-message {
+    background: #fee2e2;
+    border-left: 4px solid #ef4444;
+    color: #b91c1c;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+.error-message ion-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* Input guruhlari */
+.input-group {
+    position: relative;
+    margin-bottom: 28px;
+}
+
+.input-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8a9aa8;
+    font-size: 22px;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 18px 48px 18px 56px;
+    border: 2px solid #e2e8f0;
+    border-radius: 18px;
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+    background: white;
+    outline: none;
+    color: #1e293b;
+}
+
+.input-group input:focus {
+    border-color: #2a5298;
+    box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.15);
+}
+
+.input-group input:focus + label,
+.input-group input:not(:placeholder-shown) + label {
+    transform: translateY(-32px) scale(0.85);
+    color: #2a5298;
+    background: white;
+    padding: 0 8px;
+    left: 44px;
+    font-weight: 500;
+}
+
+.input-group label {
+    position: absolute;
+    left: 56px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7e8c9c;
+    font-size: 16px;
+    pointer-events: none;
+    transition: all 0.2s;
+    background: transparent;
+    border-radius: 8px;
+    transform-origin: left center;
+}
+
+/* Parol ko‘rsatish tugmasi */
+.password-toggle {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #8a9aa8;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    transition: color 0.2s;
+    z-index: 2;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+}
+
+.password-toggle:hover {
+    color: #2a5298;
+    background: rgba(42, 82, 152, 0.05);
+}
+
+/* Form opsiyalari */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    font-size: 14px;
+}
+
+/* Custom checkbox */
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    color: #334155;
+    position: relative;
+    padding-left: 26px;
+    font-weight: 500;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    position: absolute;
+    left: 0;
+    height: 18px;
+    width: 18px;
+    background-color: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 5px;
+    transition: all 0.15s;
+}
+
+.checkbox-container:hover input ~ .checkmark {
+    border-color: #2a5298;
+}
+
+.checkbox-container input:checked ~ .checkmark {
+    background-color: #2a5298;
+    border-color: #2a5298;
+}
+
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.forgot-password {
+    color: #2a5298;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+    border-bottom: 1px dashed transparent;
+}
+
+.forgot-password:hover {
+    color: #1e3c72;
+    border-bottom-color: #1e3c72;
+}
+
+/* Login tugmasi */
+.login-btn {
+    width: 100%;
+    padding: 16px 24px;
+    background: linear-gradient(145deg, #1e3c72, #2a5298);
+    border: none;
+    border-radius: 18px;
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 10px 20px -5px rgba(26, 67, 113, 0.4);
+    letter-spacing: 0.3px;
+}
+
+.login-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 30px -5px rgba(26, 67, 113, 0.5);
+    background: linear-gradient(145deg, #1f4175, #2f5aad);
+}
+
+.login-btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 5px 15px -3px rgba(26, 67, 113, 0.4);
+}
+
+.login-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    background: linear-gradient(145deg, #7e8c9c, #97a6b8);
+    box-shadow: none;
+}
+
+.btn-spinner {
+    display: inline-flex;
+    align-items: center;
+}
+
+.spinner {
+    animation: rotate 1s linear infinite;
+    font-size: 22px;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Ijtimoiy tarmoqlar */
+.social-login {
+    margin-bottom: 20px;
+}
+
+.social-text {
+    text-align: center;
+    color: #8899aa;
+    margin-bottom: 18px;
+    position: relative;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.social-text::before,
+.social-text::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: calc(50% - 50px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d1d9e6, transparent);
+}
+
+.social-text::before { left: 0; }
+.social-text::after { right: 0; }
+
+.social-buttons {
+    display: flex;
+    gap: 16px;
+}
+
+.social-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.social-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.social-btn.google {
+    background: #DB4437;
+}
+.social-btn.facebook {
+    background: #4267B2;
+}
+
+.social-btn ion-icon {
+    font-size: 22px;
+}
+
+/* Ro‘yxatdan o‘tish */
+.register-link {
+    text-align: center;
+    color: #5f6c7a;
+    font-size: 15px;
+    margin-top: 12px;
+}
+
+.register-link a {
+    color: #2a5298;
+    text-decoration: none;
+    font-weight: 700;
+    transition: color 0.2s;
+    border-bottom: 1px solid transparent;
+}
+
+.register-link a:hover {
+    color: #1e3c72;
+    border-bottom-color: #1e3c72;
+}
+
+/* Mobil moslashuv */
+@media (max-width: 500px) {
+    .login-card {
+        padding: 32px 24px;
+        border-radius: 28px;
+    }
+
+    .login-header h2 {
+        font-size: 28px;
+    }
+
+    .social-buttons {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .form-options {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .input-group input {
+        padding: 16px 44px 16px 52px;
+    }
+
+    .input-group label {
+        left: 52px;
+    }
+}

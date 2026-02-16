@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirish | {{appName}}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Ionicons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <!-- Asosiy login stillari -->
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>Xush kelibsiz!</h2>
+                <p>Hisobingizga kirish uchun maʼlumotlaringizni kiriting</p>
+            </div>
+
+            {{!-- Xatolik xabari (dastlab yashirin) --}}
+            <div class="error-message" id="errorMessage" style="display: none;">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span></span>
+            </div>
+
+            <form class="login-form" id="loginForm" method="POST" action="/login">
+                <!-- Email maydoni -->
+                <div class="input-group">
+                    <span class="input-icon">
+                        <ion-icon name="mail-outline"></ion-icon>
+                    </span>
+                    <input type="email" id="email" name="email" placeholder=" " required autocomplete="email">
+                    <label for="email">Elektron pochta</label>
+                </div>
+
+                <!-- Parol maydoni -->
+                <div class="input-group">
+                    <span class="input-icon">
+                        <ion-icon name="lock-closed-outline"></ion-icon>
+                    </span>
+                    <input type="password" id="password" name="password" placeholder=" " required autocomplete="current-password">
+                    <label for="password">Parol</label>
+                    <button type="button" class="password-toggle" aria-label="Parolni ko‘rsatish">
+                        <ion-icon name="eye-outline"></ion-icon>
+                    </button>
+                </div>
+
+                <!-- Qo‘shimcha imkoniyatlar -->
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="remember" checked>
+                        <span class="checkmark"></span>
+                        Eslab qolish
+                    </label>
+                    <a href="/forgot-password" class="forgot-password">Parolni unutdingizmi?</a>
+                </div>
+
+                <!-- Kirish tugmasi -->
+                <button type="submit" class="login-btn" id="submitBtn">
+                    <span class="btn-text">Kirish</span>
+                    <span class="btn-spinner" style="display: none;">
+                        <ion-icon name="sync-outline" class="spinner"></ion-icon>
+                    </span>
+                </button>
+
+                <!-- Ijtimoiy tarmoqlar -->
+                <div class="social-login">
+                    <p class="social-text">yoki</p>
+                    <div class="social-buttons">
+                        <a href="/auth/google" class="social-btn google">
+                            <ion-icon name="logo-google"></ion-icon>
+                            <span>Google</span>
+                        </a>
+                        <a href="/auth/facebook" class="social-btn facebook">
+                            <ion-icon name="logo-facebook"></ion-icon>
+                            <span>Facebook</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ro‘yxatdan o‘tish -->
+                <p class="register-link">
+                    Hisobingiz yo‘qmi? <a href="/register">Ro‘yxatdan o‘tish</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login sahifasi JavaScript -->
+    <script src="/js/login.js"></script>
+</body>
+</html>
