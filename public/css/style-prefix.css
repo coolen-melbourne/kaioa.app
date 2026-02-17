@@ -1535,6 +1535,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(0, 0%, 70%); }
   -webkit-transition: var(--transition-timing);
   -o-transition: var(--transition-timing);
   transition: var(--transition-timing);
+    position: relative;
+  height: 300px; /* Desktop */
+  overflow: hidden;
 }
 
 .product-grid .showcase:hover { -webkit-box-shadow: 0 0 10px hsla(0, 0%, 0%, 0.1); box-shadow: 0 0 10px hsla(0, 0%, 0%, 0.1); }
@@ -1563,6 +1566,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(0, 0%, 70%); }
   z-index: 2;
   opacity: 0;
 }
+
+
+
 
 .product-grid .showcase:hover .product-img.hover { opacity: 1; }
 

@@ -23,10 +23,12 @@
             </div>
 
             {{!-- Xatolik xabari (dastlab yashirin) --}}
-            <div class="error-message" id="errorMessage" style="display: none;">
-                <ion-icon name="alert-circle-outline"></ion-icon>
-                <span></span>
-            </div>
+            {{#if error}}
+<div class="error-message" style="display: flex;">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    <span>{{error}}</span>
+</div>
+{{/if}}
 
             <form class="login-form" id="loginForm" method="POST" action="/login">
                 <!-- Email maydoni -->
