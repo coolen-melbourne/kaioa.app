@@ -22,22 +22,27 @@
                 <p>Hisobingizga kirish uchun maʼlumotlaringizni kiriting</p>
             </div>
 
-            {{!-- Xatolik xabari (dastlab yashirin) --}}
+            <!-- Xatolik xabari (dinamik) -->
             {{#if error}}
-<div class="error-message" style="display: flex;">
-    <ion-icon name="alert-circle-outline"></ion-icon>
-    <span>{{error}}</span>
-</div>
-{{/if}}
+            <div id="errorMessage" class="error-message" style="display: flex;">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span>{{error}}</span>
+            </div>
+            {{else}}
+            <div id="errorMessage" class="error-message" style="display: none;">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span></span>
+            </div>
+            {{/if}}
 
             <form class="login-form" id="loginForm" method="POST" action="/login">
-                <!-- Email maydoni -->
+                <!-- Foydalanuvchi nomi / email maydoni (endi type="text") -->
                 <div class="input-group">
                     <span class="input-icon">
-                        <ion-icon name="mail-outline"></ion-icon>
+                        <ion-icon name="person-outline"></ion-icon>
                     </span>
-                    <input type="email" id="email" name="email" placeholder=" " required autocomplete="email">
-                    <label for="email">Elektron pochta</label>
+                    <input type="text" id="email" name="email" placeholder=" " required autocomplete="username">
+                    <label for="email">Foydalanuvchi nomi yoki email</label>
                 </div>
 
                 <!-- Parol maydoni -->
@@ -94,6 +99,96 @@
     </div>
 
     <!-- Login sahifasi JavaScript -->
-    <script src="/js/login.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const errorDiv = document.getElementById('errorMessage');
+            
+            let errorText = null;
+            if (errorDiv) {
+                errorText = errorDiv.querySelector('span');
+            }
+            
+            // Parolni ko'rsatish/yashirish tugmasi
+            const passwordToggle = document.querySelector('.password-toggle');
+            if (passwordToggle) {
+                passwordToggle.addEventListener('click', function() {
+                    const passwordInput = document.getElementById('password');
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+                    this.querySelector('ion-icon').setAttribute('name', type === 'password' ? 'eye-outline' : 'eye-off-outline');
+                });
+            }
+
+            // Form submitni qo'lga olish (AJAX orqali)
+            if (loginForm) {
+                loginForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+
+                    const formData = new FormData(loginForm);
+                    const email = formData.get('email');
+                    const password = formData.get('password');
+
+                    if (!email || !password) {
+                        showError('Iltimos, barcha maydonlarni to‘ldiring');
+                        return;
+                    }
+
+                    setLoadingState(true);
+
+                    try {
+                        const response = await fetch('/login', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ email, password })
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            window.location.href = data.redirect;
+                        } else {
+                            showError(data.error || 'Login amalga oshmadi');
+                            setLoadingState(false);
+                        }
+                    } catch (error) {
+                        console.error('Login xatosi:', error);
+                        showError('Tizim xatosi yuz berdi. Qayta urinib ko‘ring.');
+                        setLoadingState(false);
+                    }
+                });
+            }
+
+            function showError(message) {
+                if (errorDiv && errorText) {
+                    errorText.textContent = message;
+                    errorDiv.style.display = 'flex';
+                } else {
+                    alert(message);
+                }
+            }
+
+            function setLoadingState(isLoading) {
+                if (!submitBtn) return;
+                
+                const btnText = submitBtn.querySelector('.btn-text');
+                const btnSpinner = submitBtn.querySelector('.btn-spinner');
+                
+                if (isLoading) {
+                    submitBtn.disabled = true;
+                    if (btnText) btnText.style.display = 'none';
+                    if (btnSpinner) btnSpinner.style.display = 'inline-block';
+                } else {
+                    submitBtn.disabled = false;
+                    if (btnText) btnText.style.display = 'inline-block';
+                    if (btnSpinner) btnSpinner.style.display = 'none';
+                }
+            }
+        });
+    </script>
 </body>
 </html>

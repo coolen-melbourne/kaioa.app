@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hisobotlar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        /* (stillar avvalgidek) */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f1f5f9; color: #1e293b; }
+        .app-layout { display: flex; height: 100vh; }
+        .sidebar { width: 280px; background: #0f172a; border-radius: 0 24px 24px 0; padding: 32px 0 24px; color: #e2e8f0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s; }
+        .sidebar-header { display: flex; align-items: center; gap: 12px; padding: 0 24px 32px; font-size: 1.5rem; font-weight: 700; color: white; border-bottom: 1px solid #334155; }
+        .sidebar-header i { color: #3b82f6; font-size: 2rem; transition: transform 0.2s; }
+        .sidebar-header:hover i { transform: rotate(10deg); }
+        .sidebar-nav { flex: 1; padding: 28px 16px; }
+        .sidebar-nav ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .sidebar-nav li a { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-radius: 12px; color: #cbd5e1; text-decoration: none; transition: all 0.2s; }
+        .sidebar-nav li.active a { background: #1e293b; color: white; border-left: 4px solid #3b82f6; }
+        .sidebar-nav li a:hover { background: #1e293b; transform: translateX(5px); }
+        .sidebar-footer { border-top: 1px solid #334155; padding: 24px 20px 0; display: flex; flex-direction: column; gap: 16px; }
+        .logout-link { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #1e293b; border-radius: 10px; color: #f87171; text-decoration: none; border: 1px solid #334155; transition: all 0.2s; }
+        .logout-link:hover { background: #2d3a4f; transform: scale(1.02); }
+        .main-content { flex: 1; overflow-y: auto; padding: 32px 40px; }
+        .dashboard { max-width: 1400px; margin: 0 auto; }
+        .dashboard-header h1 { font-size: 2.2rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .dashboard-header h1 i { color: #2563eb; font-size: 2.5rem; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .dashboard-header p { color: #475569; margin-bottom: 32px; }
+        .btn-excel { background: #2e7d32; color: white; border: none; padding: 12px 28px; border-radius: 10px; font-weight: 600; cursor: pointer; margin-bottom: 20px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-excel:hover { background: #1b5e20; box-shadow: 0 8px 16px -6px #2e7d32; transform: translateY(-2px); }
+        .btn-excel:active { transform: translateY(0); }
+        .report-table { width: 100%; border-collapse: collapse; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid #e2e8f0; }
+        .report-table th { text-align: left; padding: 14px 12px; background: #f8fafc; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+        .report-table td { padding: 14px 12px; border-bottom: 1px solid #e2e8f0; }
+        .report-table tbody tr:hover { background: #f8fafc; }
+        .table-card { background: white; border-radius: 16px; padding: 20px; border: 1px solid #e2e8f0; transition: all 0.3s; }
+        .table-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+        @media (max-width: 900px) { .app-layout { flex-direction: column; } .sidebar { width: 100%; height: auto; } .main-content { padding: 20px; } }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header"><i class="fa-brands fa-creative-commons-sa"></i><span>Qop chiqarish sistemasi</span></div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="/qopDashboard"><i class="fas fa-chart-pie"></i> <span>Dashboard</span></a></li>
+                <li><a href="/inventory"><i class="fas fa-weight-scale"></i> <span>Ombor</span></a></li>
+                <li class="active"><a href="/reports"><i class="fas fa-file-lines"></i> <span>Hisobotlar</span></a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <div>
+                    <div class="user-name">Shoxjaxon</div>
+                    <div class="user-role">Admin</div>
+                </div>
+            </div>
+            <a href="#" class="logout-link"><i class="fas fa-sign-out-alt"></i> <span>Chiqish</span></a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h1><i class="fas fa-chart-bar"></i> Kunlik hisobot</h1>
+                <p>Kunlik ishlab chiqarish maʼlumotlari (Excel yuklab olish mumkin)</p>
+            </div>
+
+            <button class="btn-excel" id="exportExcel"><i class="fas fa-file-excel"></i> Excel (CSV) yuklab olish</button>
+
+            <div class="table-card">
+                <table class="report-table" id="reportTable">
+                    <thead>
+                        <tr>
+                            <th>Sana</th>
+                            <th>Jami qop soni</th>
+                            <th>Jami mahsulot (dona)</th>
+                            <th>Umumiy qiymat (so‘m)</th>
+                            <th>Tayyor</th>
+                            <th>Jarayonda</th>
+                            <th>Kutilmoqda</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    (function() {
+        const productions = JSON.parse(localStorage.getItem('productions')) || [];
+
+        // Kunlik guruhlash
+        const dailyMap = new Map();
+        productions.forEach(p => {
+            const date = p.formattedDate;
+            if (!dailyMap.has(date)) {
+                dailyMap.set(date, {
+                    totalQuantity: 0,
+                    totalItems: 0,
+                    totalValue: 0,
+                    completed: 0,
+                    inProgress: 0,
+                    pending: 0
+                });
+            }
+            const day = dailyMap.get(date);
+            day.totalQuantity += p.quantity;
+            day.totalItems += p.quantity * p.itemsPerBox;
+            day.totalValue += p.quantity * p.itemsPerBox * p.pricePerUnit;
+            if (p.status === 'completed') day.completed += p.quantity;
+            else if (p.status === 'in-progress') day.inProgress += p.quantity;
+            else day.pending += p.quantity;
+        });
+
+        const sortedDates = Array.from(dailyMap.keys()).sort((a,b) => a.localeCompare(b));
+        const tbody = document.getElementById('reportBody');
+        sortedDates.forEach(date => {
+            const d = dailyMap.get(date);
+            const row = `<tr>
+                <td>${date}</td>
+                <td>${d.totalQuantity}</td>
+                <td>${d.totalItems}</td>
+                <td>${d.totalValue.toLocaleString()}</td>
+                <td>${d.completed}</td>
+                <td>${d.inProgress}</td>
+                <td>${d.pending}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+
+        // Excel (CSV) yuklash
+        document.getElementById('exportExcel').addEventListener('click', function() {
+            let csv = "Sana,Jami qop,Jami mahsulot,Umumiy qiymat (so‘m),Tayyor,Jarayonda,Kutilmoqda\n";
+            sortedDates.forEach(date => {
+                const d = dailyMap.get(date);
+                csv += `${date},${d.totalQuantity},${d.totalItems},${d.totalValue},${d.completed},${d.inProgress},${d.pending}\n`;
+            });
+
+            const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.setAttribute("download", "kunlik_hisobot.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        });
+    })();
+</script>
+</body>
+</html>
