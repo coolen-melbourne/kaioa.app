@@ -1,24 +1,6 @@
-/*-----------------------------------*\
-  #style.css
-\*-----------------------------------*/
-
-/**
- * copyright 2022 @codewithsadee 
- */
-
-
-
-
-
-/*-----------------------------------*\
-  #CUSTOM PROPERTY
-\*-----------------------------------*/
-
 :root {
 
-  /**
-   * colors
-   */
+  /*** colors*/
 
   --spanish-gray: hsl(0, 0%, 60%);
   --sonic-silver: hsl(0, 0%, 47%);
@@ -32,9 +14,7 @@
   --white: hsl(0, 100%, 100%);
   --onyx: hsl(0, 0%, 27%);
 
-  /**
-   * typography
-   */
+  /*** typography*/
 
   --fs-1: 1.563rem;
   --fs-2: 1.375rem;
@@ -54,16 +34,12 @@
   --weight-600: 600;
   --weight-700: 700;
 
-  /**
-   * border-radius
-   */
+  /*** border-radius*/
 
   --border-radius-md: 10px;
   --border-radius-sm: 5px;
 
-  /**
-   * transition 
-   */
+  /*** transition */
 
   --transition-timing: 0.2s ease;
 
@@ -744,9 +720,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(0, 0%, 70%); }
 .category-item {
   min-width: 100%;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 15px;
+  gap: 22px;
+  padding: 10px;
   border: 1px solid var(--cultured);
   border-radius: var(--border-radius-md);
   scroll-snap-align: start;
@@ -2438,27 +2415,6 @@ footer {
 
   .product-grid { grid-template-columns: repeat(3, 1fr); }
 
-
-
-  /**
-   * #TESTIMONIALS, CTA & SERVICE 
-   */
-
-  .testimonials-box {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: stretch;
-    gap: 30px;
-  }
-
-  .testimonial-card { margin-bottom: 0; }
-
-  .testimonial, .cta-container {
-    min-width: calc(50% - 15px);
-    width: calc(50% - 15px);
-    margin-bottom: 0;
-  }
-
   .service { width: 100%; }
 
   .service-container { gap: 0; }
@@ -2469,15 +2425,6 @@ footer {
     min-width: 20%;
   }
 
-
-
-  /**
-   * #BLOG
-   */
-
-  .blog-card { min-width: calc(33.33% - 20px); }
-
-  .blog-title { --fs-5: 1rem; }
 
 
 

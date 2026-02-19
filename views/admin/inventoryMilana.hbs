@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milana – Ombor holati</title>
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Flatpickr (sana tanlash uchun) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        /* stillar avvalgidek – o‘zgartirilmagan */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .app-layout {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 280px;
+            background: #0f172a;
+            border-radius: 0 24px 24px 0;
+            padding: 32px 0 24px;
+            color: #e2e8f0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 24px 32px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            border-bottom: 1px solid #334155;
+        }
+        .sidebar-header i {
+            color: #3b82f6;
+            font-size: 2rem;
+            transition: transform 0.2s;
+        }
+        .sidebar-header:hover i {
+            transform: rotate(10deg);
+        }
+        .sidebar-nav {
+            flex: 1;
+            padding: 28px 16px;
+        }
+        .sidebar-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .sidebar-nav li.active a {
+            background: #1e293b;
+            color: white;
+            border-left: 4px solid #3b82f6;
+        }
+        .sidebar-nav li a:hover {
+            background: #1e293b;
+            transform: translateX(5px);
+        }
+        .sidebar-footer {
+            border-top: 1px solid #334155;
+            padding: 24px 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-info i {
+            font-size: 2.5rem;
+            color: #3b82f6;
+        }
+        .user-name {
+            font-weight: 600;
+            color: white;
+        }
+        .user-role {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: #1e293b;
+            border-radius: 10px;
+            color: #f87171;
+            text-decoration: none;
+            border: 1px solid #334155;
+            transition: all 0.2s;
+        }
+        .logout-link:hover {
+            background: #2d3a4f;
+            transform: scale(1.02);
+        }
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 40px;
+        }
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .dashboard-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dashboard-header h1 i {
+            color: #2563eb;
+            font-size: 2.5rem;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .dashboard-header p {
+            color: #475569;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px -6px #2563eb80;
+        }
+        .btn-outline:hover {
+            background: #f8fafc;
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+        .filters-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            margin-bottom: 32px;
+            transition: all 0.3s;
+        }
+        .filters-card:hover {
+            box-shadow: 0 12px 24px -8px rgba(37,99,235,0.1);
+        }
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .filter-group label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .filter-group input, .filter-group select {
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: white;
+        }
+        .filter-group input:focus, .filter-group select:focus {
+            border-color: #2563eb;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            transition: all 0.3s;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 24px -8px rgba(37,99,235,0.2);
+            border-color: #2563eb;
+        }
+        .kpi-icon {
+            font-size: 36px;
+            background: #f1f5f9;
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2563eb;
+            transition: all 0.3s;
+        }
+        .kpi-card:hover .kpi-icon {
+            background: #2563eb;
+            color: white;
+        }
+        .kpi-content h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .kpi-value small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #64748b;
+            margin-left: 4px;
+        }
+        .table-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        .table-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        .table-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .table-card h3 i {
+            color: #2563eb;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .showing-info {
+            color: #475569;
+            font-size: 0.9rem;
+        }
+        .pagination {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .pagination button {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 40px;
+        }
+        .pagination button.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+        .pagination button:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #2563eb;
+        }
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .inventory-table th {
+            text-align: left;
+            padding: 14px 12px;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid #e2e8f0;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+        .inventory-table th:hover {
+            background: #e2e8f0;
+        }
+        .inventory-table th i {
+            margin-left: 6px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        .inventory-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .inventory-table tbody tr:hover {
+            background: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .badge:hover {
+            transform: scale(1.05);
+        }
+        .badge-blue {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .badge-yellow {
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+            font-style: italic;
+        }
+        @media (max-width: 900px) {
+            .app-layout {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-radius: 0;
+            }
+            .main-content {
+                padding: 20px;
+            }
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR (Milana uchun moslashtirilgan) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-brands fa-creative-commons-sa"></i>
+                <span>Milana tizimi</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="/milanaQop"><i class="fas fa-chart-pie"></i> <span>Dashboard</span></a></li>
+                    <li class="active"><a href="/inventoryMilana"><i class="fas fa-weight-scale"></i> <span>Ombor</span></a></li>
+                    <li><a href="/reportsMilana"><i class="fas fa-file-lines"></i> <span>Hisobotlar</span></a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                        <div class="user-name" id="userName">Nozimjon</div>
+                        <div class="user-role" id="userRole">Admin</div>
+                    </div>
+                </div>
+                <a href="/logout" class="logout-link"><i class="fas fa-sign-out-alt"></i> <span>Chiqish</span></a>
+            </div>
+        </aside>
+
+        <!-- ASOSIY KONTENT -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <div>
+                        <h1><i class="fas fa-warehouse"></i> Ombor holati (Milana)</h1>
+                        <p>Barcha partiyalar bo‘yicha umumiy maʼlumotlar</p>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-outline" id="exportExcelBtn"><i class="fas fa-file-excel"></i> Excel</button>
+                        <button class="btn btn-outline" id="exportPdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                        <button class="btn btn-primary" id="addBatchBtn"><i class="fas fa-plus"></i> Yangi partiya</button>
+                    </div>
+                </div>
+
+                <!-- Filtrlar -->
+                <div class="filters-card">
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label><i class="fas fa-search"></i> Qidirish</label>
+                            <input type="text" id="searchInput" placeholder="Model, variant, filial...">
+                        </div>
+                        <div class="filter-group">
+                            <label><i class="fas fa-tag"></i> Filial</label>
+                            <select id="branchFilter">
+                                <option value="">Barcha filiallar</option>
+                                <option value="Milana">Milana</option>
+                                <option value="PaxtaObod">PaxtaObod</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label><i class="fas fa-circle"></i> Holat</label>
+                            <select id="statusFilter">
+                                <option value="">Barcha holatlar</option>
+                                <option value="pending">Kutilmoqda</option>
+                                <option value="in-progress">Jarayonda</option>
+                                <option value="completed">Tayyor</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label><i class="fas fa-calendar"></i> Sanadan</label>
+                            <input type="text" id="dateFrom" placeholder="YYYY-MM-DD">
+                        </div>
+                        <div class="filter-group">
+                            <label><i class="fas fa-calendar"></i> Sanagacha</label>
+                            <input type="text" id="dateTo" placeholder="YYYY-MM-DD">
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-outline" id="resetFiltersBtn"><i class="fas fa-undo"></i> Tozalash</button>
+                        <button class="btn btn-primary" id="applyFiltersBtn"><i class="fas fa-filter"></i> Filtrlash</button>
+                    </div>
+                </div>
+
+                <!-- KPI -->
+                <div class="kpi-grid" id="inventoryKpi"></div>
+
+                <!-- Jadval -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3><i class="fas fa-boxes"></i> Partiyalar ro‘yxati</h3>
+                        <div class="showing-info" id="showingInfo"></div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="inventory-table" id="inventoryTable">
+                            <thead id="tableHeader">
+                                <tr>
+                                    <th data-sort="id">ID <i class="fas fa-sort"></i></th>
+                                    <th data-sort="formattedDate">Sana <i class="fas fa-sort"></i></th>
+                                    <th data-sort="modelName">Model <i class="fas fa-sort"></i></th>
+                                    <th data-sort="variantNumber">Variant <i class="fas fa-sort"></i></th>
+                                    <th data-sort="size">O‘lcham <i class="fas fa-sort"></i></th>
+                                    <th data-sort="dimensions">Razmer <i class="fas fa-sort"></i></th>
+                                    <th data-sort="quantity">Qop soni <i class="fas fa-sort"></i></th>
+                                    <th data-sort="itemsPerBox">Ishlar soni <i class="fas fa-sort"></i></th>
+                                    <th data-sort="totalPrice">Jami narx (so‘m) <i class="fas fa-sort"></i></th>
+                                    <th data-sort="status">Holat <i class="fas fa-sort"></i></th>
+                                    <th data-sort="branch">Filial <i class="fas fa-sort"></i></th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <label>Har sahifada: 
+                                <select id="pageSizeSelect">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="pagination" id="pagination"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        (function() {
+            // localStorage dan ma'lumotlarni olish
+            let productions = JSON.parse(localStorage.getItem('productions')) || [];
+
+            if (productions.length === 0) {
+                // demo ma'lumotlar (agar bo'sh bo'lsa)
+                productions = [
+                    { id: 1, formattedDate: '2025-02-15', modelName: 'Premium', variantNumber: 'V001', size: '50kg', dimensions: '500x800 mm', quantity: 5, itemsPerBox: 60, pricePerUnit: 1500, status: 'completed', branch: 'Milana', imageUrl: null },
+                    { id: 2, formattedDate: '2025-02-16', modelName: 'Standard', variantNumber: 'V002', size: '30kg', dimensions: '400x600 mm', quantity: 8, itemsPerBox: 40, pricePerUnit: 1200, status: 'in-progress', branch: 'PaxtaObod', imageUrl: null },
+                    { id: 3, formattedDate: '2025-02-16', modelName: 'Premium', variantNumber: 'V003', size: '50kg', dimensions: '500x800 mm', quantity: 3, itemsPerBox: 60, pricePerUnit: 1500, status: 'pending', branch: 'Milana', imageUrl: null },
+                    { id: 4, formattedDate: '2025-02-14', modelName: 'Eco', variantNumber: 'E001', size: '25kg', dimensions: '300x500 mm', quantity: 10, itemsPerBox: 30, pricePerUnit: 800, status: 'completed', branch: 'PaxtaObod', imageUrl: null },
+                    { id: 5, formattedDate: '2025-02-13', modelName: 'Premium', variantNumber: 'V004', size: '50kg', dimensions: '500x800 mm', quantity: 2, itemsPerBox: 60, pricePerUnit: 1500, status: 'completed', branch: 'Milana', imageUrl: null },
+                    { id: 6, formattedDate: '2025-02-12', modelName: 'Standard', variantNumber: 'V005', size: '30kg', dimensions: '400x600 mm', quantity: 7, itemsPerBox: 40, pricePerUnit: 1200, status: 'pending', branch: 'PaxtaObod', imageUrl: null },
+                    { id: 7, formattedDate: '2025-02-11', modelName: 'Eco', variantNumber: 'E002', size: '25kg', dimensions: '300x500 mm', quantity: 12, itemsPerBox: 30, pricePerUnit: 800, status: 'in-progress', branch: 'Milana', imageUrl: null },
+                    { id: 8, formattedDate: '2025-02-10', modelName: 'Premium', variantNumber: 'V006', size: '50kg', dimensions: '500x800 mm', quantity: 1, itemsPerBox: 60, pricePerUnit: 1500, status: 'completed', branch: 'PaxtaObod', imageUrl: null },
+                    { id: 9, formattedDate: '2025-02-09', modelName: 'Standard', variantNumber: 'V007', size: '30kg', dimensions: '400x600 mm', quantity: 6, itemsPerBox: 40, pricePerUnit: 1200, status: 'pending', branch: 'Milana', imageUrl: null },
+                    { id: 10, formattedDate: '2025-02-08', modelName: 'Eco', variantNumber: 'E003', size: '25kg', dimensions: '300x500 mm', quantity: 9, itemsPerBox: 30, pricePerUnit: 800, status: 'completed', branch: 'PaxtaObod', imageUrl: null },
+                    { id: 11, formattedDate: '2025-02-07', modelName: 'Premium', variantNumber: 'V008', size: '50kg', dimensions: '500x800 mm', quantity: 4, itemsPerBox: 60, pricePerUnit: 1500, status: 'in-progress', branch: 'Milana', imageUrl: null },
+                    { id: 12, formattedDate: '2025-02-06', modelName: 'Standard', variantNumber: 'V009', size: '30kg', dimensions: '400x600 mm', quantity: 5, itemsPerBox: 40, pricePerUnit: 1200, status: 'completed', branch: 'PaxtaObod', imageUrl: null },
+                ];
+                localStorage.setItem('productions', JSON.stringify(productions));
+            }
+
+            // global o‘zgaruvchilar
+            let currentSort = { field: 'formattedDate', direction: 'desc' };
+            let filters = { search: '', branch: '', status: '', dateFrom: '', dateTo: '' };
+            let currentPage = 1;
+            let pageSize = 10;
+
+            const searchInput = document.getElementById('searchInput');
+            const branchFilter = document.getElementById('branchFilter');
+            const statusFilter = document.getElementById('statusFilter');
+            const dateFromInput = document.getElementById('dateFrom');
+            const dateToInput = document.getElementById('dateTo');
+            const applyBtn = document.getElementById('applyFiltersBtn');
+            const resetBtn = document.getElementById('resetFiltersBtn');
+            const tableBody = document.getElementById('inventoryTableBody');
+            const kpiDiv = document.getElementById('inventoryKpi');
+            const showingInfo = document.getElementById('showingInfo');
+            const paginationDiv = document.getElementById('pagination');
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            const exportExcelBtn = document.getElementById('exportExcelBtn');
+            const exportPdfBtn = document.getElementById('exportPdfBtn');
+            const addBatchBtn = document.getElementById('addBatchBtn');
+            const tableHeader = document.getElementById('tableHeader');
+
+            flatpickr(dateFromInput, { dateFormat: 'Y-m-d' });
+            flatpickr(dateToInput, { dateFormat: 'Y-m-d' });
+
+            function filterData() {
+                return productions.filter(item => {
+                    if (filters.search) {
+                        const s = filters.search.toLowerCase();
+                        const match = (item.modelName && item.modelName.toLowerCase().includes(s)) ||
+                                     (item.variantNumber && item.variantNumber.toLowerCase().includes(s)) ||
+                                     (item.branch && item.branch.toLowerCase().includes(s)) ||
+                                     (item.size && item.size.toLowerCase().includes(s));
+                        if (!match) return false;
+                    }
+                    if (filters.branch && item.branch !== filters.branch) return false;
+                    if (filters.status && item.status !== filters.status) return false;
+                    if (filters.dateFrom && item.formattedDate < filters.dateFrom) return false;
+                    if (filters.dateTo && item.formattedDate > filters.dateTo) return false;
+                    return true;
+                });
+            }
+
+            function sortData(data) {
+                const field = currentSort.field;
+                const dir = currentSort.direction === 'asc' ? 1 : -1;
+                return [...data].sort((a, b) => {
+                    let aVal = a[field];
+                    let bVal = b[field];
+                    if (field === 'totalPrice') {
+                        aVal = a.quantity * a.itemsPerBox * a.pricePerUnit;
+                        bVal = b.quantity * b.itemsPerBox * b.pricePerUnit;
+                    } else if (field === 'status') {
+                        const order = { 'pending': 1, 'in-progress': 2, 'completed': 3 };
+                        aVal = order[a.status] || 0;
+                        bVal = order[b.status] || 0;
+                    } else if (field === 'formattedDate') {
+                        aVal = new Date(a.formattedDate);
+                        bVal = new Date(b.formattedDate);
+                    } else if (typeof aVal === 'string') {
+                        aVal = aVal.toLowerCase();
+                        bVal = bVal.toLowerCase();
+                    }
+                    if (aVal < bVal) return -1 * dir;
+                    if (aVal > bVal) return 1 * dir;
+                    return 0;
+                });
+            }
+
+            function paginateData(data) {
+                const start = (currentPage - 1) * pageSize;
+                const end = start + pageSize;
+                return {
+                    paginated: data.slice(start, end),
+                    total: data.length,
+                    totalPages: Math.ceil(data.length / pageSize)
+                };
+            }
+
+            function updateKpi(filteredData) {
+                const totalQuantity = filteredData.reduce((acc, p) => acc + p.quantity, 0);
+                const totalItems = filteredData.reduce((acc, p) => acc + (p.quantity * p.itemsPerBox), 0);
+                const totalValue = filteredData.reduce((acc, p) => acc + (p.quantity * p.itemsPerBox * p.pricePerUnit), 0);
+                const inProgressCount = filteredData.filter(p => p.status === 'in-progress').length;
+
+                kpiDiv.innerHTML = `
+                    <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-sack"></i></div><div class="kpi-content"><h3>Jami qop soni</h3><span class="kpi-value">${totalQuantity} <small>dona</small></span></div></div>
+                    <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-boxes"></i></div><div class="kpi-content"><h3>Jami mahsulot</h3><span class="kpi-value">${totalItems.toLocaleString()} <small>dona</small></span></div></div>
+                    <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-coins"></i></div><div class="kpi-content"><h3>Umumiy qiymat</h3><span class="kpi-value">${totalValue.toLocaleString()} <small>so‘m</small></span></div></div>
+                    <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-clock"></i></div><div class="kpi-content"><h3>Davom etayotgan</h3><span class="kpi-value">${inProgressCount} <small>ta partiya</small></span></div></div>
+                `;
+            }
+
+            function renderPagination(totalPages) {
+                let btns = '';
+                btns += `<button ${currentPage === 1 ? 'disabled' : ''} data-page="${currentPage-1}"><i class="fas fa-chevron-left"></i></button>`;
+
+                let start = Math.max(1, currentPage - 2);
+                let end = Math.min(totalPages, currentPage + 2);
+                if (start > 1) {
+                    btns += `<button data-page="1">1</button>`;
+                    if (start > 2) btns += `<span>...</span>`;
+                }
+                for (let i = start; i <= end; i++) {
+                    btns += `<button class="${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+                }
+                if (end < totalPages) {
+                    if (end < totalPages - 1) btns += `<span>...</span>`;
+                    btns += `<button data-page="${totalPages}">${totalPages}</button>`;
+                }
+                btns += `<button ${currentPage === totalPages || totalPages === 0 ? 'disabled' : ''} data-page="${currentPage+1}"><i class="fas fa-chevron-right"></i></button>`;
+
+                paginationDiv.innerHTML = btns;
+                document.querySelectorAll('#pagination button[data-page]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        if (!isNaN(page) && page >= 1 && page <= totalPages) {
+                            currentPage = page;
+                            renderTable();
+                        }
+                    });
+                });
+            }
+
+            function renderTable() {
+                const filtered = filterData();
+                const sorted = sortData(filtered);
+                const { paginated, total, totalPages } = paginateData(sorted);
+                updateKpi(filtered);
+
+                let html = '';
+                paginated.forEach(p => {
+                    const totalPrice = p.quantity * p.itemsPerBox * p.pricePerUnit;
+                    const statusClass = p.status === 'completed' ? 'badge-green' : (p.status === 'in-progress' ? 'badge-blue' : 'badge-yellow');
+                    const statusText = p.status === 'pending' ? 'Kutilmoqda' : (p.status === 'in-progress' ? 'Jarayonda' : 'Tayyor');
+                    html += `<tr>
+                        <td>${p.id}</td>
+                        <td>${p.formattedDate}</td>
+                        <td>${p.modelName || ''}</td>
+                        <td>${p.variantNumber || ''}</td>
+                        <td>${p.size}</td>
+                        <td>${p.dimensions || ''}</td>
+                        <td>${p.quantity}</td>
+                        <td>${p.itemsPerBox}</td>
+                        <td>${totalPrice.toLocaleString()}</td>
+                        <td><span class="badge ${statusClass}">${statusText}</span></td>
+                        <td>${p.branch || ''}</td>
+                    </tr>`;
+                });
+                if (paginated.length === 0) {
+                    html = `<tr><td colspan="11" class="no-data">Maʼlumot topilmadi</td></tr>`;
+                }
+                tableBody.innerHTML = html;
+
+                const startItem = (currentPage - 1) * pageSize + 1;
+                const endItem = Math.min(currentPage * pageSize, total);
+                showingInfo.innerHTML = total > 0 ? `Ko‘rsatilmoqda: ${startItem} - ${endItem} / jami ${total} ta` : '';
+
+                renderPagination(totalPages);
+            }
+
+            function applyFilters() {
+                filters.search = searchInput.value.trim();
+                filters.branch = branchFilter.value;
+                filters.status = statusFilter.value;
+                filters.dateFrom = dateFromInput.value;
+                filters.dateTo = dateToInput.value;
+                currentPage = 1;
+                renderTable();
+            }
+
+            function resetFilters() {
+                searchInput.value = '';
+                branchFilter.value = '';
+                statusFilter.value = '';
+                dateFromInput.value = '';
+                dateToInput.value = '';
+                filters = { search: '', branch: '', status: '', dateFrom: '', dateTo: '' };
+                currentPage = 1;
+                renderTable();
+            }
+
+            applyBtn.addEventListener('click', applyFilters);
+            resetBtn.addEventListener('click', resetFilters);
+
+            tableHeader.querySelectorAll('th[data-sort]').forEach(th => {
+                th.addEventListener('click', () => {
+                    const field = th.dataset.sort;
+                    if (currentSort.field === field) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort.field = field;
+                        currentSort.direction = 'asc';
+                    }
+                    document.querySelectorAll('th[data-sort] i').forEach(i => i.className = 'fas fa-sort');
+                    const icon = th.querySelector('i');
+                    icon.className = currentSort.direction === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
+                    renderTable();
+                });
+            });
+
+            pageSizeSelect.addEventListener('change', (e) => {
+                pageSize = parseInt(e.target.value);
+                currentPage = 1;
+                renderTable();
+            });
+
+            exportExcelBtn.addEventListener('click', () => {
+                const filtered = filterData();
+                const sorted = sortData(filtered);
+                const headers = ['ID', 'Sana', 'Model', 'Variant', 'O‘lcham', 'Razmer', 'Qop soni', 'Ishlar soni', 'Jami narx', 'Holat', 'Filial'];
+                const rows = sorted.map(p => [
+                    p.id,
+                    p.formattedDate,
+                    p.modelName || '',
+                    p.variantNumber || '',
+                    p.size,
+                    p.dimensions || '',
+                    p.quantity,
+                    p.itemsPerBox,
+                    p.quantity * p.itemsPerBox * p.pricePerUnit,
+                    p.status === 'pending' ? 'Kutilmoqda' : (p.status === 'in-progress' ? 'Jarayonda' : 'Tayyor'),
+                    p.branch || ''
+                ]);
+                const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'ombor_holati_milana.csv';
+                link.click();
+            });
+
+            exportPdfBtn.addEventListener('click', () => window.print());
+
+            addBatchBtn.addEventListener('click', () => {
+                alert('Yangi partiya qo‘shish formasi hozircha mavjud emas.');
+            });
+
+            renderTable();
+        })();
+    </script>
+</body>
+</html>

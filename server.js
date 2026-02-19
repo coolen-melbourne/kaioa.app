@@ -8,7 +8,6 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const MONGO_URL = process.env.MONGO_URL;
-
 const app = express();
 const port = process.env.PORT || 2100;
 
@@ -17,27 +16,39 @@ const userSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     name: { type: String, default: 'Foydalanuvchi' },
+    role: { type: String, default: 'user' },
     createdAt: { type: Date, default: Date.now }
 });
 const User = mongoose.model('User', userSchema);
 
-// ==================== SESSIYA SOZLAMALARI ====================
+const productionSchema = new mongoose.Schema({
+    workerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    date: { type: Date, default: Date.now },
+    size: { type: String, required: true },
+    quantity: { type: Number, required: true, min: 1 },
+    weightPerUnit: { type: Number, required: true },
+    pricePerUnit: { type: Number, required: true },
+    status: { type: String, enum: ['pending', 'in-progress', 'completed'], default: 'pending' },
+    notes: { type: String }
+});
+const Production = mongoose.model('Production', productionSchema);
+
+// ==================== SESSIYA ====================
 app.use(session({
     secret: 'milana_premium_secret_key_2024',
     resave: false,
     saveUninitialized: true,
-    cookie: { maxAge: 3600000 } // 1 soat
+    cookie: { maxAge: 3600000 }
 }));
 
-// POST so'rovlar body'sini o'qish uchun
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// ==================== HANDLEBARS SOZLAMALARI ====================
+// ==================== HANDLEBARS ====================
 const publicDirectoryPath = path.join(__dirname, 'public');
 const viewsPath = path.join(__dirname, 'views');
 const partialsPath = path.join(__dirname, 'views/partials');
-// Handlebars yordamchilari
+
 hbs.registerHelper('eq', function(a, b) {
     return a === b;
 });
@@ -45,56 +56,28 @@ hbs.registerHelper('eq', function(a, b) {
 app.set('view engine', 'hbs');
 app.set('views', viewsPath);
 hbs.registerPartials(partialsPath);
-
 app.use(express.static(publicDirectoryPath));
 app.set('view options', { layout: 'layouts/main' });
 
-// ==================== PRODUCTION MODELI (QOP) ====================
-const productionSchema = new mongoose.Schema({
-    workerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    date: { type: Date, default: Date.now },
-    size: { type: String, required: true }, // masalan: "50kg", "25kg", "40x60"
-    quantity: { type: Number, required: true, min: 1 },
-    weightPerUnit: { type: Number, required: true }, // kg
-    pricePerUnit: { type: Number, required: true }, // so'm
-    status: { type: String, enum: ['pending', 'in-progress', 'completed'], default: 'pending' },
-    notes: { type: String }
-});
-const Production = mongoose.model('Production', productionSchema);
-
-// ==================== MIDDLEWARE: LOGIN TEKSHIRISH ====================
+// ==================== MIDDLEWARE ====================
 const requireAuth = (req, res, next) => {
-    if (!req.session.user) {
-        return res.redirect('/login');
-    }
+    if (!req.session.user) return res.redirect('/login');
     next();
 };
 
 // ==================== ROUTES ====================
-
-// Bosh sahifa
-app.get('/', (req, res) => {
-    res.render('home', {
-        title: 'Home',
-        description: 'Welcome to our site',
-        styles: ['/css/home.css'],
-        scripts: ['/js/home.js']
-    });
-});
-
-// Main sahifa (misol)
-app.get('/main', (req, res) => {
-    res.render('main', {
-        layout: 'layouts/main',
-        title: 'About Page',
-        name: 'Your Name'
-    });
-});
+app.get('/', (req, res) => res.render('home', { title: 'Home' }));
+app.get('/main', (req, res) => res.render('main', { layout: 'layouts/main', title: 'About' }));
 
 // LOGIN (GET)
 app.get('/login', (req, res) => {
     if (req.session.user) {
-        return res.redirect('/dashboard');
+        switch (req.session.user.role) {
+            case 'admin_dash': return res.redirect('/dashboard');
+            case 'admin_milana': return res.redirect('/milanaQop');
+            case 'admin_qop': return res.redirect('/qopDashboard');
+            default: return res.redirect('/dashboard');
+        }
     }
     res.render('login', {
         layout: 'layouts/main',
@@ -107,80 +90,75 @@ app.get('/login', (req, res) => {
     });
 });
 
-// LOGIN (POST) – AJAX va oddiy submit uchun mos
+// LOGIN (POST)
 app.post('/login', async (req, res) => {
     const { email, password } = req.body;
+    const isAjax = req.xhr || (req.headers.accept && req.headers.accept.includes('json'));
 
     try {
         const user = await User.findOne({ email });
 
         if (!user) {
-            if (req.xhr || (req.headers.accept && req.headers.accept.includes('json'))) {
-                return res.status(401).json({ error: 'Email yoki parol noto‘g‘ri' });
-            } else {
-                return res.render('login', {
-                    layout: 'layouts/main',
-                    hideHeaderFooter: true,
-                    title: 'Login',
-                    styles: ['/css/login.css'],
-                    scripts: ['/js/login.js'],
-                    error: 'Email yoki parol noto‘g‘ri'
-                });
-            }
-        }
-
-        const isValidPassword = await bcrypt.compare(password, user.password);
-
-        if (!isValidPassword) {
-            if (req.xhr || (req.headers.accept && req.headers.accept.includes('json'))) {
-                return res.status(401).json({ error: 'Email yoki parol noto‘g‘ri' });
-            } else {
-                return res.render('login', {
-                    layout: 'layouts/main',
-                    hideHeaderFooter: true,
-                    title: 'Login',
-                    styles: ['/css/login.css'],
-                    scripts: ['/js/login.js'],
-                    error: 'Email yoki parol noto‘g‘ri'
-                });
-            }
-        }
-
-        // Sessiyaga yozish
-        req.session.user = {
-            id: user._id,
-            email: user.email,
-            name: user.name
-        };
-
-        if (req.xhr || (req.headers.accept && req.headers.accept.includes('json'))) {
-            return res.json({ redirect: '/dashboard' });
-        } else {
-            return res.redirect('/dashboard');
-        }
-
-    } catch (error) {
-        console.error('Login xatosi:', error);
-        if (req.xhr || (req.headers.accept && req.headers.accept.includes('json'))) {
-            return res.status(500).json({ error: 'Tizim xatosi yuz berdi' });
-        } else {
+            if (isAjax) return res.status(401).json({ error: 'Email yoki parol noto‘g‘ri' });
             return res.render('login', {
                 layout: 'layouts/main',
                 hideHeaderFooter: true,
                 title: 'Login',
                 styles: ['/css/login.css'],
                 scripts: ['/js/login.js'],
-                error: 'Tizim xatosi yuz berdi'
+                error: 'Email yoki parol noto‘g‘ri'
             });
         }
+
+        const isValidPassword = await bcrypt.compare(password, user.password);
+
+        if (!isValidPassword) {
+            if (isAjax) return res.status(401).json({ error: 'Email yoki parol noto‘g‘ri' });
+            return res.render('login', {
+                layout: 'layouts/main',
+                hideHeaderFooter: true,
+                title: 'Login',
+                styles: ['/css/login.css'],
+                scripts: ['/js/login.js'],
+                error: 'Email yoki parol noto‘g‘ri'
+            });
+        }
+
+        req.session.user = {
+            id: user._id,
+            email: user.email,
+            name: user.name,
+            role: user.role
+        };
+
+        let redirectUrl = '/dashboard';
+        switch (user.role) {
+            case 'admin_dash': redirectUrl = '/dashboard'; break;
+            case 'admin_milana': redirectUrl = '/milanaQop'; break;
+            case 'admin_qop': redirectUrl = '/qopDashboard'; break;
+            default: redirectUrl = '/dashboard';
+        }
+
+        if (isAjax) return res.json({ redirect: redirectUrl });
+        res.redirect(redirectUrl);
+
+    } catch (error) {
+        console.error('Login xatosi:', error);
+        if (isAjax) return res.status(500).json({ error: 'Tizim xatosi yuz berdi' });
+        res.render('login', {
+            layout: 'layouts/main',
+            hideHeaderFooter: true,
+            title: 'Login',
+            styles: ['/css/login.css'],
+            scripts: ['/js/login.js'],
+            error: 'Tizim xatosi yuz berdi'
+        });
     }
 });
 
 // REGISTER (GET)
 app.get('/register', (req, res) => {
-    if (req.session.user) {
-        return res.redirect('/dashboard');
-    }
+    if (req.session.user) return res.redirect('/dashboard');
     res.render('register', {
         layout: 'layouts/main',
         hideHeaderFooter: true,
@@ -194,7 +172,6 @@ app.get('/register', (req, res) => {
 // REGISTER (POST)
 app.post('/register', async (req, res) => {
     const { email, password, name } = req.body;
-
     try {
         const existingUser = await User.findOne({ email });
         if (existingUser) {
@@ -212,18 +189,19 @@ app.post('/register', async (req, res) => {
         const newUser = new User({
             email,
             password: hashedPassword,
-            name: name || 'Foydalanuvchi'
+            name: name || 'Foydalanuvchi',
+            role: 'user'
         });
         await newUser.save();
 
         req.session.user = {
             id: newUser._id,
             email: newUser.email,
-            name: newUser.name
+            name: newUser.name,
+            role: newUser.role
         };
 
         res.redirect('/dashboard');
-
     } catch (error) {
         console.error('Ro‘yxatdan o‘tish xatosi:', error);
         res.render('register', {
@@ -237,8 +215,11 @@ app.post('/register', async (req, res) => {
     }
 });
 
-// DASHBOARD (GET) – faqat login qilganlar uchun
+// DASHBOARD (asosiy)
 app.get('/dashboard', requireAuth, (req, res) => {
+    if (req.session.user.role !== 'admin_dash' && req.session.user.role !== 'admin') {
+        return res.redirect('/login');
+    }
     res.render('admin/dashboard', {
         layout: 'layouts/main',
         title: 'Dashboard',
@@ -250,19 +231,75 @@ app.get('/dashboard', requireAuth, (req, res) => {
     });
 });
 
-
-app.get('/qopDashboard', requireAuth, (req, res) => {
-    res.render('admin/qopDashboard', {
+// Milana uchun ombor
+app.get('/inventoryMilana', requireAuth, (req, res) => {
+    if (req.session.user.role !== 'admin_milana' && req.session.user.role !== 'admin') {
+        return res.redirect('/login');
+    }
+    res.render('admin/inventoryMilana', {
         layout: 'layouts/main',
-        title: 'QOP Dashboard',
+        title: 'Ombor (Milana)',
         name: req.session.user.name,
         userEmail: req.session.user.email,
         hideHeaderFooter: true,
-        styles: ['/css/qopDashboard.css'],
-        scripts: ['/js/qopDashboard.js']
+        styles: ['/css/inventoryMilana.css'],
+        scripts: ['/js/inventoryMilana.js']
     });
 });
+
+// Milana uchun hisobotlar
+app.get('/reportsMilana', requireAuth, (req, res) => {
+    if (req.session.user.role !== 'admin_milana' && req.session.user.role !== 'admin') {
+        return res.redirect('/login');
+    }
+    res.render('admin/reportsMilana', {
+        layout: 'layouts/main',
+        title: 'Hisobotlar (Milana)',
+        name: req.session.user.name,
+        userEmail: req.session.user.email,
+        hideHeaderFooter: true,
+        styles: ['/css/reportsMilana.css'],
+        scripts: ['/js/reportsMilana.js']
+    });
+});
+
+// Qop umumiy ombor
+app.get('/inventory', requireAuth, (req, res) => {
+    if (req.session.user.role !== 'admin_qop' && req.session.user.role !== 'admin') {
+        return res.redirect('/login');
+    }
+    res.render('inventory', {
+        layout: 'layouts/main',
+        title: 'Ombor',
+        name: req.session.user.name,
+        userEmail: req.session.user.email,
+        hideHeaderFooter: true,
+        styles: ['/css/inventory.css'],
+        scripts: ['/js/inventory.js']
+    });
+});
+
+// Qop umumiy hisobotlar
+app.get('/reports', requireAuth, (req, res) => {
+    if (req.session.user.role !== 'admin_qop' && req.session.user.role !== 'admin') {
+        return res.redirect('/login');
+    }
+    res.render('reports', {
+        layout: 'layouts/main',
+        title: 'Hisobotlar',
+        name: req.session.user.name,
+        userEmail: req.session.user.email,
+        hideHeaderFooter: true,
+        styles: ['/css/reports.css'],
+        scripts: ['/js/reports.js']
+    });
+});
+
+// Milana Qop Dashboard
 app.get('/milanaQop', requireAuth, (req, res) => {
+    if (req.session.user.role !== 'admin_milana') {
+        return res.redirect('/login');
+    }
     res.render('admin/milanaQop', {
         layout: 'layouts/main',
         title: 'Milana QOP Dashboard',
@@ -274,53 +311,28 @@ app.get('/milanaQop', requireAuth, (req, res) => {
     });
 });
 
-
-// Logout
-app.get('/logout', (req, res) => {
-    req.session.destroy(() => {
-        res.redirect('/login');
-    });
-});
-
-// Product details (misol)
-app.get('/details', (req, res) => {
-    res.render('product/details', {
-        layout: 'layouts/main',
-        title: 'Product Details',
-        name: 'Admin',
-        hideHeaderFooter: false
-    });
-});
-
-// ==================== QOP DASHBOARD ROUTES ====================
+// Qop Dashboard (PaxtaObod)
 app.get('/qopDashboard', requireAuth, async (req, res) => {
+    if (req.session.user.role !== 'admin_qop') {
+        return res.redirect('/login');
+    }
     try {
         const workerId = req.session.user.id;
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-        // Oxirgi 30 kunlik ishlab chiqarishlar
-        const productions = await Production.find({ 
-            workerId, 
-            date: { $gte: thirtyDaysAgo } 
-        }).sort({ date: -1 });
+        const productions = await Production.find({ workerId, date: { $gte: thirtyDaysAgo } }).sort({ date: -1 });
 
-        // Umumiy statistika
         const totalQuantity = productions.reduce((acc, p) => acc + p.quantity, 0);
         const totalWeight = productions.reduce((acc, p) => acc + (p.quantity * p.weightPerUnit), 0);
         const totalValue = productions.reduce((acc, p) => acc + (p.quantity * p.pricePerUnit), 0);
-        const inProgressCount = await Production.countDocuments({ 
-            workerId, 
-            status: 'in-progress' 
-        });
+        const inProgressCount = await Production.countDocuments({ workerId, status: 'in-progress' });
 
-        // O‘lchamlar bo‘yicha guruhlash (grafik uchun)
         const sizeStats = await Production.aggregate([
             { $match: { workerId, date: { $gte: thirtyDaysAgo } } },
             { $group: { _id: "$size", totalQuantity: { $sum: "$quantity" } } }
         ]);
 
-        // Kunlik ishlab chiqarish (grafik uchun)
         const dailyStats = await Production.aggregate([
             { $match: { workerId, date: { $gte: thirtyDaysAgo } } },
             { $group: {
@@ -330,7 +342,6 @@ app.get('/qopDashboard', requireAuth, async (req, res) => {
             { $sort: { _id: 1 } }
         ]);
 
-        // Yordamchi formatlash
         const formatNumber = (num) => num.toLocaleString('uz-UZ');
 
         res.render('admin/qopDashboard', {
@@ -345,21 +356,21 @@ app.get('/qopDashboard', requireAuth, async (req, res) => {
             })),
             totalQuantity: formatNumber(totalQuantity),
             totalWeight: totalWeight.toFixed(1),
-            totalValue: (totalValue / 1000000).toFixed(1), // million so‘m
+            totalValue: (totalValue / 1000000).toFixed(1),
             inProgressCount,
+            hideHeaderFooter: true,
             sizeStatsJson: JSON.stringify(sizeStats),
             dailyStatsJson: JSON.stringify(dailyStats),
             styles: ['/css/qopDashboard.css'],
             scripts: ['/js/qopDashboard.js']
         });
-
     } catch (err) {
         console.error('Qop dashboard xatosi:', err);
         res.status(500).send('Server xatosi yuz berdi');
     }
 });
 
-// Yangi partiya qo‘shish
+// Yangi partiya qo‘shish (qopDashboard uchun)
 app.post('/api/production/add', requireAuth, async (req, res) => {
     try {
         const { size, quantity, weightPerUnit, pricePerUnit, status, notes } = req.body;
@@ -380,32 +391,14 @@ app.post('/api/production/add', requireAuth, async (req, res) => {
     }
 });
 
-
-// Ombor sahifasi
-app.get('/inventory', (req, res) => {
-    res.render('inventory', {
-        layout: 'layouts/main',
-        title: 'Ombor',
-        name: req.session.user?.name || 'Aziz',
-        hideHeaderFooter: true,
-        styles: ['/css/inventory.css'], // ixtiyoriy
-        scripts: ['/js/inventory.js']
+// Logout
+app.get('/logout', (req, res) => {
+    req.session.destroy(err => {
+        if (err) console.log('Logout error:', err);
+        res.clearCookie('connect.sid');
+        res.redirect('/');
     });
 });
-
-// Hisobotlar sahifasi
-app.get('/reports', (req, res) => {
-    res.render('reports', {
-        layout: 'layouts/main',
-        title: 'Hisobotlar',
-        name: req.session.user?.name || 'Aziz',
-        hideHeaderFooter: true,
-        styles: ['/css/reports.css'],
-        scripts: ['/js/reports.js']
-    });
-});
-
-
 
 // ==================== SERVERNI ISHGA TUSHIRISH ====================
 const startServer = async () => {
@@ -413,29 +406,36 @@ const startServer = async () => {
         await mongoose.connect(MONGO_URL);
         console.log('MongoDB ga muvaffaqiyatli ulandi');
 
-        // Default admin yaratish (agar mavjud bo‘lmasa)
-        const adminEmail = 'admin';
-        const adminPassword = '1';
-        const existingAdmin = await User.findOne({ email: adminEmail });
-        if (!existingAdmin) {
-            const hashedPassword = await bcrypt.hash(adminPassword, 10);
-            const adminUser = new User({
-                email: adminEmail,
-                password: hashedPassword,
-                name: 'Administrator'
-            });
-            await adminUser.save();
-            console.log('Default admin yaratildi: email=admin, parol=1');
-        } else {
-            console.log('Admin foydalanuvchi allaqachon mavjud');
+        // Uch xil admin foydalanuvchini yaratish
+        const admins = [
+            { email: 'admin1', password: '1', role: 'admin_dash', name: 'Full Admin' },
+            { email: 'admin2', password: '2', role: 'admin_milana', name: 'Nozimjon Milana' },
+            { email: 'admin3', password: '3', role: 'admin_qop', name: 'Shoxjaxon PaxtaObod' }
+        ];
+
+        for (let admin of admins) {
+            const existing = await User.findOne({ email: admin.email });
+            if (!existing) {
+                const hashedPassword = await bcrypt.hash(admin.password, 10);
+                const newAdmin = new User({
+                    email: admin.email,
+                    password: hashedPassword,
+                    name: admin.name,
+                    role: admin.role
+                });
+                await newAdmin.save();
+                console.log(`✅ Admin yaratildi: ${admin.email} / ${admin.password} (${admin.role})`);
+            } else {
+                console.log(`ℹ️ Admin allaqachon mavjud: ${admin.email}`);
+            }
         }
 
-        app.listen(port, '0.0.0.0',() => {
-            console.log(`Server is up on port ${port}`);
+        app.listen(port, '0.0.0.0', () => {
+            console.log(`🚀 Server is up on port ${port}`);
         });
 
     } catch (error) {
-        console.error('MongoDB ulanish xatosi:', error);
+        console.error('❌ MongoDB ulanish xatosi:', error);
         process.exit(1);
     }
 };
