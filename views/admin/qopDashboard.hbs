@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Qop Dashboard | {{title}}</title>
+    <title>Qop Dashboard | Ishlab chiqarish</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
     <style>
-        /* Stillar aynan yuqoridagi kabi */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body { background: #f1f5f9; color: #1e293b; }
         .app-layout { display: flex; height: 100vh; }
@@ -73,11 +72,11 @@
         }
         .btn-submit:hover { background: #1d4ed8; box-shadow: 0 8px 16px -6px #2563eb80; transform: translateY(-2px); }
         .btn-submit:active { transform: translateY(0); }
-        .table-card { background: white; border-radius: 16px; padding: 20px; border: 1px solid #e2e8f0; transition: all 0.3s; }
+        .table-card { background: white; border-radius: 16px; padding: 20px; border: 1px solid #e2e8f0; transition: all 0.3s; overflow-x: auto; }
         .table-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
         .table-card h3 { font-size: 1.5rem; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
         .table-card h3 i { color: #2563eb; }
-        .production-table { width: 100%; border-collapse: collapse; }
+        .production-table { width: 100%; border-collapse: collapse; min-width: 1800px; }
         .production-table th { text-align: left; padding: 14px 12px; background: #f8fafc; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
         .production-table td { padding: 14px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
         .production-table tbody tr:hover { background: #f8fafc; }
@@ -110,7 +109,7 @@
             <div class="user-info">
                 <i class="fas fa-user-circle"></i>
                 <div>
-                    <div class="user-name">Shoxjaxon(Paxtaobod)</div>
+                    <div class="user-name">Shoxjaxon (Paxtaobod)</div>
                     <div class="user-role">Foydalanuvchi</div>
                 </div>
             </div>
@@ -168,7 +167,7 @@
                 </div>
             </div>
 
-             <!-- Yangi partiya qo‘shish formasi -->
+            <!-- Yangi partiya qo‘shish formasi -->
             <div class="form-card">
                 <h3><i class="fas fa-plus-circle"></i> Yangi partiya qo‘shish</h3>
                 <form id="productionForm" onsubmit="event.preventDefault(); addNewProduction();">
@@ -178,34 +177,33 @@
                             <input type="text" id="modelName" placeholder="Masalan: Premium" required>
                         </div>
                         <div class="form-group">
+                            <label>Mahsulot nomi</label>
+                            <input type="text" id="productName" placeholder="Masalan: Polipropilen qop">
+                        </div>
+                        <div class="form-group">
                             <label>Variant raqami</label>
                             <input type="text" id="variantNumber" placeholder="V001" required>
                         </div>
                         <div class="form-group">
-                            <label>Og'irligi</label>
+                            <label>Material</label>
+                            <input type="text" id="material" placeholder="Masalan: 100% poliester">
+                        </div>
+                        <div class="form-group">
+                            <label>Og'irligi (o‘lcham)</label>
                             <input type="text" id="size" placeholder="Masalan: 50kg" required>
                         </div>
                         <div class="form-group">
-                            <label>Mahsulot nomi</label>
-                            <input type="text" id="productName" placeholder="Mahsulot nomi (ixtiyoriy)" >
-                        </div>
-                        <div class="form-group">
                             <label>Razmerlari</label>
-                            <input type="text" id="dimensions" placeholder="Masalan: 48, 50, 52" required>
+                            <input type="text" id="dimensions" placeholder="Masalan: 500x800 mm" required>
                         </div>
                         <div class="form-group">
-                            <label>Dona narxi</label>
-                            <input type="text" id="pricePerItem" placeholder="Masalan: 15$" required>
-                        </div>
-                         <div class="form-group">
-                            <label>Aksiya narxi</label>
-                            <input type="text" id="salePrice" placeholder="Masalan: 12$" required>
+                            <label>Dona narxi (so‘m)</label>
+                            <input type="number" id="pricePerItem" placeholder="1500" step="0.01" required>
                         </div>
                         <div class="form-group">
-                            <label>Material</label>
-                            <input type="text" id="material" placeholder="Masalan: 100% poliester" required>
+                            <label>Aksiya narxi (so‘m)</label>
+                            <input type="number" id="salePrice" placeholder="1200" step="0.01">
                         </div>
-                        
                         <div class="form-group">
                             <label>Qop soni</label>
                             <input type="number" id="quantity" min="1" required>
@@ -228,7 +226,7 @@
                         </div>
                         <div class="form-group">
                             <label>Filial</label>
-                            <select id="branch" class="form-control">
+                            <select id="branch" required>
                                 <option value="">Filialni tanlang</option>
                                 <option value="PaxtaObod">PaxtaObod</option>
                                 <option value="Milana">Milana</option>
@@ -247,13 +245,16 @@
                         <tr>
                             <th>Sana</th>
                             <th>Model nomi</th>
+                            <th>Mahsulot nomi</th>
                             <th>Variant</th>
+                            <th>Material</th>
                             <th>Rasm</th>
                             <th>O‘lcham</th>
                             <th>Razmer</th>
                             <th>Qop soni</th>
                             <th>Ishlar soni</th>
                             <th>Narxi (so‘m)</th>
+                            <th>Aksiya narxi</th>
                             <th>Holati</th>
                             <th>Filial</th>
                         </tr>
@@ -268,17 +269,21 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
     (function() {
+        // Namuna ma'lumotlar (yangi maydonlar bilan to‘ldirilgan)
         let productions = JSON.parse(localStorage.getItem('productions')) || [
             {
                 id: 1,
                 formattedDate: '2025-02-15',
                 modelName: 'Premium',
+                productName: 'Polipropilen qop',
                 variantNumber: 'V001',
+                material: '100% poliester',
                 size: '50kg',
                 dimensions: '500x800 mm',
                 quantity: 5,
                 itemsPerBox: 60,
-                pricePerUnit: 1500,
+                pricePerItem: 1500,
+                salePrice: 1200,
                 status: 'completed',
                 branch: 'Milana',
                 imageUrl: null
@@ -287,12 +292,15 @@
                 id: 2,
                 formattedDate: '2025-02-16',
                 modelName: 'Standard',
+                productName: 'Kraft qop',
                 variantNumber: 'V002',
+                material: 'Qog‘oz',
                 size: '30kg',
                 dimensions: '400x600 mm',
                 quantity: 8,
                 itemsPerBox: 40,
-                pricePerUnit: 1200,
+                pricePerItem: 1200,
+                salePrice: 1000,
                 status: 'in-progress',
                 branch: 'PaxtaObod',
                 imageUrl: null
@@ -301,12 +309,15 @@
                 id: 3,
                 formattedDate: '2025-02-16',
                 modelName: 'Premium',
+                productName: 'Polipropilen qop',
                 variantNumber: 'V003',
+                material: '100% poliester',
                 size: '50kg',
                 dimensions: '500x800 mm',
                 quantity: 3,
                 itemsPerBox: 60,
-                pricePerUnit: 1500,
+                pricePerItem: 1500,
+                salePrice: null,
                 status: 'pending',
                 branch: 'Milana',
                 imageUrl: null
@@ -321,7 +332,7 @@
         function updateStatsAndCharts() {
             const totalQuantity = productions.reduce((acc, p) => acc + p.quantity, 0);
             const totalItems = productions.reduce((acc, p) => acc + (p.quantity * p.itemsPerBox), 0);
-            const totalValue = productions.reduce((acc, p) => acc + (p.quantity * p.itemsPerBox * p.pricePerUnit), 0);
+            const totalValue = productions.reduce((acc, p) => acc + (p.quantity * p.itemsPerBox * p.pricePerItem), 0);
             const inProgressCount = productions.filter(p => p.status === 'in-progress').length;
 
             document.getElementById('totalQuantity').innerHTML = totalQuantity + ' <small>dona</small>';
@@ -329,23 +340,26 @@
             document.getElementById('totalValue').innerHTML = totalValue.toLocaleString() + ' <small>so‘m</small>';
             document.getElementById('inProgressCount').innerHTML = inProgressCount + ' <small>ta partiya</small>';
 
+            // Kunlik statistika (qop soni bo‘yicha)
             const dailyMap = new Map();
             productions.forEach(p => dailyMap.set(p.formattedDate, (dailyMap.get(p.formattedDate) || 0) + p.quantity));
-            const dailyStats = Array.from(dailyMap, ([_id, totalQuantity]) => ({ _id, totalQuantity }));
+            const dailyStats = Array.from(dailyMap, ([date, total]) => ({ date, total }));
 
+            // O‘lcham bo‘yicha taqsimot
             const sizeMap = new Map();
             productions.forEach(p => sizeMap.set(p.size, (sizeMap.get(p.size) || 0) + p.quantity));
-            const sizeStats = Array.from(sizeMap, ([_id, totalQuantity]) => ({ _id, totalQuantity }));
+            const sizeStats = Array.from(sizeMap, ([size, total]) => ({ size, total }));
 
+            // Daily chart
             if (dailyChart) dailyChart.destroy();
             const ctxDaily = document.getElementById('dailyChart').getContext('2d');
             dailyChart = new Chart(ctxDaily, {
                 type: 'line',
                 data: {
-                    labels: dailyStats.map(d => d._id),
+                    labels: dailyStats.map(d => d.date),
                     datasets: [{
                         label: 'Ishlab chiqarilgan qoplar',
-                        data: dailyStats.map(d => d.totalQuantity),
+                        data: dailyStats.map(d => d.total),
                         borderColor: '#3b82f6',
                         backgroundColor: 'rgba(59,130,246,0.05)',
                         tension: 0.2,
@@ -365,14 +379,15 @@
                 }
             });
 
+            // Size chart
             if (sizeChart) sizeChart.destroy();
             const ctxSize = document.getElementById('sizeChart').getContext('2d');
             sizeChart = new Chart(ctxSize, {
                 type: 'doughnut',
                 data: {
-                    labels: sizeStats.map(s => s._id),
+                    labels: sizeStats.map(s => s.size),
                     datasets: [{
-                        data: sizeStats.map(s => s.totalQuantity),
+                        data: sizeStats.map(s => s.total),
                         backgroundColor: ['#2563eb', '#7c3aed', '#db2777', '#ea580c', '#16a34a'],
                         borderColor: 'white',
                         borderWidth: 3,
@@ -391,20 +406,26 @@
         function renderTable() {
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '';
+            // Oxirgi qo‘shilganlar yuqorida ko‘rinishi uchun reverse
             productions.slice().reverse().forEach(p => {
-                const totalPrice = p.quantity * p.itemsPerBox * p.pricePerUnit;
+                const totalPrice = p.quantity * p.itemsPerBox * p.pricePerItem;
                 const formattedPrice = totalPrice.toLocaleString() + ' so‘m';
+                const salePriceDisplay = p.salePrice ? p.salePrice.toLocaleString() + ' so‘m' : '—';
+                
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${p.formattedDate}</td>
                     <td>${p.modelName || ''}</td>
+                    <td>${p.productName || ''}</td>
                     <td>${p.variantNumber || ''}</td>
+                    <td>${p.material || ''}</td>
                     <td>${p.imageUrl ? `<img src="${p.imageUrl}" alt="rasm" class="table-thumb">` : '<span class="no-image">—</span>'}</td>
                     <td>${p.size}</td>
                     <td>${p.dimensions || ''}</td>
                     <td>${p.quantity}</td>
                     <td>${p.itemsPerBox}</td>
                     <td>${formattedPrice}</td>
+                    <td>${salePriceDisplay}</td>
                     <td><span class="status-badge status-${p.status}">${
                         p.status === 'pending' ? 'Kutilmoqda' : p.status === 'in-progress' ? 'Jarayonda' : 'Tayyor'
                     }</span></td>
@@ -416,18 +437,22 @@
 
         window.addNewProduction = function() {
             const modelName = document.getElementById('modelName').value.trim();
+            const productName = document.getElementById('productName').value.trim();
             const variantNumber = document.getElementById('variantNumber').value.trim();
+            const material = document.getElementById('material').value.trim();
             const size = document.getElementById('size').value.trim();
             const dimensions = document.getElementById('dimensions').value.trim();
             const quantity = parseInt(document.getElementById('quantity').value, 10);
             const itemsPerBox = parseInt(document.getElementById('itemsPerBox').value, 10);
-            const pricePerUnit = parseFloat(document.getElementById('pricePerUnit').value);
+            const pricePerItem = parseFloat(document.getElementById('pricePerItem').value);
+            const salePrice = document.getElementById('salePrice').value ? parseFloat(document.getElementById('salePrice').value) : null;
             const status = document.getElementById('status').value;
             const branch = document.getElementById('branch').value;
             const fileInput = document.getElementById('image');
 
-            if (!modelName || !variantNumber || !size || !dimensions || isNaN(quantity) || isNaN(itemsPerBox) || isNaN(pricePerUnit) || !branch) {
-                alert('Iltimos barcha maydonlarni to‘ldiring');
+            // Majburiy maydonlarni tekshirish
+            if (!modelName || !variantNumber || !size || !dimensions || isNaN(quantity) || isNaN(itemsPerBox) || isNaN(pricePerItem) || !branch) {
+                alert('Iltimos barcha majburiy maydonlarni to‘ldiring');
                 return;
             }
 
@@ -443,12 +468,15 @@
                     id: productions.length + 1,
                     formattedDate: new Date().toISOString().slice(0,10),
                     modelName,
+                    productName: productName || null,
                     variantNumber,
+                    material: material || null,
                     size,
                     dimensions,
                     quantity,
                     itemsPerBox,
-                    pricePerUnit,
+                    pricePerItem,
+                    salePrice,
                     status,
                     branch,
                     imageUrl: imageBase64 || null
@@ -458,13 +486,18 @@
                 renderTable();
                 updateStatsAndCharts();
 
+                // Formani tozalash (rasm maydonidan tashqari tozalanadi, lekin rasmni ham tozalash mumkin)
                 document.getElementById('productionForm').reset();
+                // Selectlarni boshlang‘ich holatga qaytarish
                 document.getElementById('status').value = 'in-progress';
                 document.getElementById('branch').value = '';
+                // Rasm inputini tozalash (reset qilmaydi, manual tozalash)
+                document.getElementById('image').value = '';
             });
         };
 
-        renderTable(); 
+        // Dastlabki yuklash
+        renderTable();
         updateStatsAndCharts();
     })();
 </script>

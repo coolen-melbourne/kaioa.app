@@ -247,6 +247,10 @@ app.get('/inventoryMilana', requireAuth, (req, res) => {
     });
 });
 
+app.get('/cart', (req, res) => {
+    res.render('cart'); // cart.hbs faylini ko'rsatadi
+});
+
 // Milana uchun hisobotlar
 app.get('/reportsMilana', requireAuth, (req, res) => {
     if (req.session.user.role !== 'admin_milana' && req.session.user.role !== 'admin') {

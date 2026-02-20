@@ -175,11 +175,6 @@
             gap: 6px;
             font-size: 13px;
         }
-        .stars {
-            color: #f4b740;
-            display: flex;
-            gap: 2px;
-        }
         .review-count {
             color: #a18e7e;
         }
@@ -309,35 +304,6 @@
             color: white;
         }
 
-        /* —— GORIZONTAL FASHION CARD (listing uchun) —— */
-        .fashion-horizontal {
-            display: flex;
-            background: white;
-            border-radius: 24px;
-            overflow: hidden;
-            border: 1px solid #f0e4dc;
-            margin-bottom: 16px;
-            transition: 0.2s;
-        }
-        .fashion-horizontal:hover {
-            box-shadow: 0 12px 24px -12px rgba(180, 130, 100, 0.3);
-            border-color: #dbbca8;
-        }
-        .fashion-horizontal .card-media {
-            width: 160px;
-            aspect-ratio: 2/3; /* kiyim uchun balandroq */
-            flex-shrink: 0;
-        }
-        .fashion-horizontal .card-info {
-            flex: 1;
-            padding: 20px;
-        }
-        .fashion-horizontal .add-btn {
-            width: auto;
-            padding: 10px 28px;
-            margin-top: 0;
-        }
-
         /* Mobil */
 @media (max-width: 600px) {
   .fashion-horizontal {
@@ -458,6 +424,35 @@
             text-align: center;
             color: #5e4b3c;
         }
+
+            /* Animatsiya uchun stillar */
+    .add-to-cart-animation {
+        animation: cartPulse 0.5s ease;
+    }
+    @keyframes cartPulse {
+        0% { transform: scale(1); background-color: #2563eb; }
+        50% { transform: scale(1.1); background-color: #1d4ed8; box-shadow: 0 0 15px #2563eb; }
+        100% { transform: scale(1); background-color: #2563eb; }
+    }
+    .toast-message {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #10b981;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 9999;
+        opacity: 0;
+        transform: translateX(100%);
+        transition: all 0.3s ease;
+    }
+    .toast-message.show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
 </style>
 
   <main>
@@ -731,4 +726,187 @@
                 setTimeout(() => this.style.transform = '', 150);
             });
         });
+(function() {
+    // localStorage dan mahsulotlarni olish (dashboarddan saqlangan)
+    let productions = JSON.parse(localStorage.getItem('productions')) || [];
+
+    const grid = document.querySelector('.fashion-grid');
+    if (!grid) return;
+
+    if (productions.length === 0) {
+        grid.innerHTML = '<p style="text-align:center; color:#888; padding:40px;">Hozircha mahsulot yo‘q</p>';
+        return;
+    }
+
+    grid.innerHTML = ''; // tozalash
+
+    productions.slice().reverse().forEach(p => {
+        // Rasm
+        const imageHtml = p.imageUrl 
+            ? `<img src="${p.imageUrl}" alt="${p.modelName || 'Mahsulot'}">`
+            : `<img src="/images/default-product.jpg" alt="Mahsulot">`;
+
+        // Vendor (filial)
+        let vendor = p.branch === 'PaxtaObod' ? 'Paxtaobod Premium' : 'Milana Premium';
+
+        const model = p.modelName || '—';
+        const variant = p.variantNumber || '—';
+        const title = p.productName || `${p.modelName || 'Mahsulot'} ${p.size || ''}`;
+
+        // Narx va aksiya
+        let currentPrice = p.pricePerItem || p.pricePerUnit || 0;
+        let oldPrice = null;
+        let discount = null;
+        if (p.salePrice && p.salePrice < currentPrice) {
+            oldPrice = currentPrice;
+            currentPrice = p.salePrice;
+            const discountPercent = Math.round(((oldPrice - currentPrice) / oldPrice) * 100);
+            discount = `-${discountPercent}%`;
+        }
+
+        const material = p.material || '—';
+        const sizeDisplay = p.dimensions || p.size || '—';
+
+        // Karta yaratish
+        const card = document.createElement('div');
+        card.className = 'fashion-card';
+        card.setAttribute('data-product-id', p.id); // MUHIM: ID saqlash
+
+        card.innerHTML = `
+            <div class="card-media">
+                ${imageHtml}
+                <button class="wishlist-btn" onclick="toggleWish(this)"><i class="far fa-heart"></i></button>
+            </div>
+            <div class="card-info">
+                <div class="vendor"><i class="fas fa-store-alt"></i> ${vendor}</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="display: flex; gap: 4px; align-items: center;">
+                        <div class="vendor">Model:</div>
+                        <div class="vendor">${model}</div>
+                    </div>
+                    <div style="display: flex; gap: 4px; align-items: center;">
+                        <div class="vendor">Variant:</div>
+                        <div class="vendor">${variant}</div>
+                    </div>
+                </div>
+                <div class="item-title">${title}</div>
+                <div class="rating-stars">
+                    <span class="review-count">
+                        <span class="label">Razmer:</span>
+                        <span class="review-item">${sizeDisplay}</span>
+                    </span>
+                </div>
+                <div class="price-tag">
+                    <span class="price-current">${currentPrice.toLocaleString()} so‘m</span>
+                    ${oldPrice ? `<span class="old-price">${oldPrice.toLocaleString()} so‘m</span>` : ''}
+                    ${discount ? `<span class="discount-tag">${discount}</span>` : ''}
+                </div>
+                <div class="price-tag">
+                    <span style="font-size: 12px;">Materiali:</span>
+                    <span style="font-size: 10px;">${material}</span>
+                </div>
+                <div class="delivery-info">
+                    <span class="delivery-item"><i class="fas fa-truck"></i> 1-2 kun</span>
+                    <span class="delivery-item"><i class="fas fa-undo-alt"></i> 14 kun</span>
+                    <span class="delivery-item">Filial</span>
+                    <span class="delivery-item"><i class="fas fa-undo-alt"></i> ${p.branch || 'Tanlanmagan'}</span>
+                </div>
+                <button class="add-btn" onclick="addToCart(this)"><i class="fas fa-shopping-cart"></i> Savatchaga</button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    // Savatcha sonini yangilash
+    updateCartCount();
+})();
+
+// ------------- SAVATCHA FUNKSIYALARI -------------
+window.addToCart = function(button) {
+    const card = button.closest('.fashion-card');
+    const productId = card.getAttribute('data-product-id');
+    if (!productId) {
+        alert('Mahsulot ID topilmadi');
+        return;
+    }
+
+    // productions massivini localStorage dan olish
+    let productions = JSON.parse(localStorage.getItem('productions')) || [];
+    const product = productions.find(p => p.id == productId);
+    if (!product) {
+        alert('Mahsulot topilmadi');
+        return;
+    }
+
+    // Savatcha ma'lumotlarini olish
+    let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+    const existing = cartItems.find(item => item.id == productId);
+
+    if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+    } else {
+        cartItems.push({ 
+            ...product, 
+            quantity: 1,
+            // quantity maydoni mavjud bo'lmasa, qop sonini quantity deb olib, alohida cartQuantity saqlaymiz
+            cartQuantity: 1 
+        });
+    }
+
+    localStorage.setItem('cartItems', JSON.stringify(cartItems));
+
+    // Animatsiya: tugmaga class qo'shish
+    button.classList.add('add-to-cart-animation');
+    setTimeout(() => {
+        button.classList.remove('add-to-cart-animation');
+    }, 500);
+
+    // Toast xabar chiqarish
+    showToast('Mahsulot savatchaga qo‘shildi');
+
+    // Savatcha sonini yangilash
+    updateCartCount();
+};
+
+function updateCartCount() {
+    const cartCount = document.querySelector('.action-btn .count');
+    if (cartCount) {
+        const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+        // Jami mahsulot soni (har bir elementning cartQuantity si)
+        const totalItems = cartItems.reduce((sum, item) => sum + (item.cartQuantity || 1), 0);
+        cartCount.textContent = totalItems;
+    }
+}
+
+function showToast(message) {
+    // Toast element yaratish
+    let toast = document.querySelector('.toast-message');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'toast-message';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 2000);
+}
+
+// toggleWish funksiyasi (agar mavjud bo'lmasa)
+window.toggleWish = function(btn) {
+    btn.classList.toggle('active');
+    const icon = btn.querySelector('i');
+    if (icon.classList.contains('far')) {
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        icon.style.color = 'red';
+    } else {
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        icon.style.color = '';
+    }
+};
+ 
   </script>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savatcha</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; padding: 20px; margin: 0; }
+        .cart-container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        h1 { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-size: 1.8rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #f8fafc; padding: 12px; text-align: left; font-weight: 600; color: #475569; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        tr:hover { background: #f8fafc; }
+        .btn-excel { background: #2563eb; color: white; padding: 10px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-bottom: 20px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-excel:hover { background: #1d4ed8; transform: translateY(-2px); box-shadow: 0 8px 16px -6px #2563eb80; }
+        .btn-excel i { font-size: 1.2rem; }
+        .table-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .no-image { color: #94a3b8; }
+        .back-home { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; margin-right: 20px; color: #2563eb; text-decoration: none; font-weight: 500; }
+        .back-home:hover { text-decoration: underline; }
+        .cart-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+        .quantity-control { display: flex; align-items: center; gap: 5px; }
+        .quantity-btn { background: #e2e8f0; border: none; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.2s; }
+        .quantity-btn:hover { background: #cbd5e1; }
+        .remove-btn { color: #ef4444; cursor: pointer; font-size: 1.2rem; transition: transform 0.2s; }
+        .remove-btn:hover { transform: scale(1.2); }
+        @media (max-width: 900px) { 
+            table { font-size: 12px; } 
+            th, td { padding: 8px; } 
+            .cart-container { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cart-container">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+            <h1><i class="fas fa-shopping-cart" style="color: #2563eb;"></i> Savatcha</h1>
+            <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Bosh sahifaga qaytish</a>
+        </div>
+        
+        <div class="cart-actions">
+            <button class="btn-excel" onclick="exportToExcel()">
+                <i class="fas fa-file-excel"></i> Excel formatida yuklab olish
+            </button>
+            <button class="btn-excel" onclick="clearCart()" style="background: #ef4444;">
+                <i class="fas fa-trash"></i> Savatchani tozalash
+            </button>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table id="cartTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Sana</th>
+                        <th>Model</th>
+                        <th>Mahsulot nomi</th>
+                        <th>Variant</th>
+                        <th>Material</th>
+                        <th>Rasm</th>
+                        <th>O‘lcham</th>
+                        <th>Razmer</th>
+                        <th>Narx (so‘m)</th>
+                        <th>Aksiya narxi</th>
+                        <th>Holati</th>
+                        <th>Filial</th>
+                        <th>Miqdor</th>
+                        <th>Jami (so‘m)</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="cartBody"></tbody>
+            </table>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: right; font-size: 1.2rem; font-weight: 600;">
+            Umumiy summa: <span id="totalCartPrice">0</span> so‘m
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            renderCart();
+
+            window.renderCart = function() {
+                const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+                const tbody = document.getElementById('cartBody');
+                const totalSpan = document.getElementById('totalCartPrice');
+
+                if (cartItems.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="16" style="text-align:center; padding:40px;">Savatcha bo‘sh</td></tr>';
+                    totalSpan.textContent = '0';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                let grandTotal = 0;
+
+                cartItems.forEach((p, index) => {
+                    // Bir dona narxi
+                    const unitPrice = p.pricePerItem || p.pricePerUnit || 0;
+                    // Miqdor (cartQuantity)
+                    const qty = p.cartQuantity || 1;
+                    // Jami narx (qopdagi ishlar soni * qty * dona narxi)
+                    const itemsPerBox = p.itemsPerBox || 1;
+                    const totalPrice = itemsPerBox * qty * unitPrice;
+                    grandTotal += totalPrice;
+
+                    const formattedPrice = totalPrice.toLocaleString() + ' so‘m';
+                    const salePriceDisplay = p.salePrice ? p.salePrice.toLocaleString() + ' so‘m' : '—';
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${p.formattedDate || ''}</td>
+                        <td>${p.modelName || ''}</td>
+                        <td>${p.productName || ''}</td>
+                        <td>${p.variantNumber || ''}</td>
+                        <td>${p.material || ''}</td>
+                        <td>${p.imageUrl ? `<img src="${p.imageUrl}" class="table-thumb">` : '<span class="no-image">—</span>'}</td>
+                        <td>${p.size || ''}</td>
+                        <td>${p.dimensions || ''}</td>
+                        <td>${unitPrice.toLocaleString()}</td>
+                        <td>${salePriceDisplay}</td>
+                        <td>${p.status === 'pending' ? 'Kutilmoqda' : p.status === 'in-progress' ? 'Jarayonda' : 'Tayyor'}</td>
+                        <td>${p.branch || ''}</td>
+                        <td>
+                            <div class="quantity-control">
+                                <button class="quantity-btn" onclick="updateQuantity(${p.id}, -1)">-</button>
+                                <span style="min-width: 30px; text-align: center;">${qty}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${p.id}, 1)">+</button>
+                            </div>
+                        </td>
+                        <td>${formattedPrice}</td>
+                        <td><i class="fas fa-times remove-btn" onclick="removeFromCart(${p.id})" title="O‘chirish"></i></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                totalSpan.textContent = grandTotal.toLocaleString();
+            };
+
+            window.updateQuantity = function(productId, delta) {
+                let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+                const itemIndex = cartItems.findIndex(item => item.id == productId);
+                if (itemIndex === -1) return;
+
+                const newQty = (cartItems[itemIndex].cartQuantity || 1) + delta;
+                if (newQty <= 0) {
+                    cartItems.splice(itemIndex, 1);
+                } else {
+                    cartItems[itemIndex].cartQuantity = newQty;
+                }
+
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                renderCart();
+                updateCartCount();
+            };
+
+            window.removeFromCart = function(productId) {
+                let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+                cartItems = cartItems.filter(item => item.id != productId);
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                renderCart();
+                updateCartCount();
+            };
+
+            window.clearCart = function() {
+                if (confirm('Savatchani tozalashni xohlaysizmi?')) {
+                    localStorage.removeItem('cartItems');
+                    renderCart();
+                    updateCartCount();
+                }
+            };
+
+            window.exportToExcel = function() {
+                const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+                if (cartItems.length === 0) {
+                    alert('Savatcha bo‘sh');
+                    return;
+                }
+
+                // Excel (CSV) yuklab olish
+                let csv = "Sana,Model,Mahsulot nomi,Variant,Material,O‘lcham,Razmer,Narx (so‘m),Aksiya narxi,Holati,Filial,Miqdor,Jami (so‘m)\n";
+                
+                cartItems.forEach(p => {
+                    const unitPrice = p.pricePerItem || p.pricePerUnit || 0;
+                    const qty = p.cartQuantity || 1;
+                    const itemsPerBox = p.itemsPerBox || 1;
+                    const totalPrice = itemsPerBox * qty * unitPrice;
+                    
+                    const row = [
+                        p.formattedDate || '',
+                        p.modelName || '',
+                        p.productName || '',
+                        p.variantNumber || '',
+                        p.material || '',
+                        p.size || '',
+                        p.dimensions || '',
+                        unitPrice,
+                        p.salePrice || '',
+                        p.status === 'pending' ? 'Kutilmoqda' : p.status === 'in-progress' ? 'Jarayonda' : 'Tayyor',
+                        p.branch || '',
+                        qty,
+                        totalPrice
+                    ].map(cell => `"${cell}"`).join(',');
+                    csv += row + '\n';
+                });
+
+                // BOM qo'shish (Excel uchun)
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'savatcha_' + new Date().toISOString().slice(0,10) + '.xls';
+                link.click();
+            };
+
+            function updateCartCount() {
+                const cartCount = document.querySelector('.action-btn .count');
+                if (cartCount) {
+                    const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+                    const totalItems = cartItems.reduce((sum, item) => sum + (item.cartQuantity || 1), 0);
+                    cartCount.textContent = totalItems;
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

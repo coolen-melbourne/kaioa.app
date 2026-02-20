@@ -267,208 +267,180 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
 <script>
-    (function() {
-        // ---------- LOCALSTORAGE MA'LUMOTLARI ----------
-        let productions = JSON.parse(localStorage.getItem('productions')) || [
-            {
-                id: 1,
-                formattedDate: '2025-02-15',
-                modelName: 'Premium',
-                variantNumber: 'V001',
-                size: '50kg',
-                dimensions: '500x800 mm',
-                quantity: 5,
-                itemsPerBox: 60,
-                pricePerUnit: 1500,
-                status: 'completed',
-                branch: 'Milana',
-                imageUrl: null
+(function () {
+
+    // ==============================
+    // 1️⃣ XAVFSIZ LOCALSTORAGE O‘QISH
+    // ==============================
+    function getProductions() {
+        try {
+            const data = localStorage.getItem("productions");
+            return data ? JSON.parse(data) : [];
+        } catch (e) {
+            console.error("LocalStorage o‘qishda xatolik:", e);
+            return [];
+        }
+    }
+
+    function saveProductions(data) {
+        try {
+            localStorage.setItem("productions", JSON.stringify(data));
+        } catch (e) {
+            console.error("LocalStorage saqlashda xatolik:", e);
+        }
+    }
+
+    let productions = getProductions();
+
+    // ==============================
+    // 2️⃣ KPI + CHART YANGILASH
+    // ==============================
+    let dailyChart, sizeChart;
+
+    function updateStatsAndCharts() {
+
+        const totalQuantity = productions.reduce((a, p) => a + p.quantity, 0);
+        const totalItems = productions.reduce((a, p) => a + (p.quantity * p.itemsPerBox), 0);
+        const totalValue = productions.reduce((a, p) => a + (p.quantity * p.itemsPerBox * p.pricePerUnit), 0);
+        const inProgressCount = productions.filter(p => p.status === "in-progress").length;
+
+        document.getElementById("totalQuantity").innerHTML = totalQuantity + " <small>dona</small>";
+        document.getElementById("totalItems").innerHTML = totalItems + " <small>dona</small>";
+        document.getElementById("totalValue").innerHTML = totalValue.toLocaleString() + " <small>so‘m</small>";
+        document.getElementById("inProgressCount").innerHTML = inProgressCount + " <small>ta partiya</small>";
+
+        // -------- KUNLIK GRAFIK --------
+        const dailyMap = {};
+        productions.forEach(p => {
+            dailyMap[p.formattedDate] = (dailyMap[p.formattedDate] || 0) + p.quantity;
+        });
+
+        if (dailyChart) dailyChart.destroy();
+
+        dailyChart = new Chart(document.getElementById("dailyChart"), {
+            type: "line",
+            data: {
+                labels: Object.keys(dailyMap),
+                datasets: [{
+                    data: Object.values(dailyMap),
+                    borderColor: "#2563eb",
+                    backgroundColor: "rgba(37,99,235,0.1)",
+                    fill: true,
+                    tension: 0.3
+                }]
             },
-            {
-                id: 2,
-                formattedDate: '2025-02-16',
-                modelName: 'Standard',
-                variantNumber: 'V002',
-                size: '30kg',
-                dimensions: '400x600 mm',
-                quantity: 8,
-                itemsPerBox: 40,
-                pricePerUnit: 1200,
-                status: 'in-progress',
-                branch: 'PaxtaObod',
-                imageUrl: null
+            options: { responsive: true }
+        });
+
+        // -------- SIZE GRAFIK --------
+        const sizeMap = {};
+        productions.forEach(p => {
+            sizeMap[p.size] = (sizeMap[p.size] || 0) + p.quantity;
+        });
+
+        if (sizeChart) sizeChart.destroy();
+
+        sizeChart = new Chart(document.getElementById("sizeChart"), {
+            type: "doughnut",
+            data: {
+                labels: Object.keys(sizeMap),
+                datasets: [{
+                    data: Object.values(sizeMap),
+                    backgroundColor: [
+                        "#2563eb",
+                        "#7c3aed",
+                        "#db2777",
+                        "#ea580c",
+                        "#16a34a"
+                    ]
+                }]
             },
-            {
-                id: 3,
-                formattedDate: '2025-02-16',
-                modelName: 'Premium',
-                variantNumber: 'V003',
-                size: '50kg',
-                dimensions: '500x800 mm',
-                quantity: 3,
-                itemsPerBox: 60,
-                pricePerUnit: 1500,
-                status: 'pending',
-                branch: 'Milana',
-                imageUrl: null
-            }
-        ];
+            options: { responsive: true }
+        });
+    }
 
-        function saveToStorage() {
-            localStorage.setItem('productions', JSON.stringify(productions));
+    // ==============================
+    // 3️⃣ TABLE RENDER
+    // ==============================
+    function renderTable() {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+
+        productions.slice().reverse().forEach(p => {
+
+            const totalPrice = p.quantity * p.itemsPerBox * p.pricePerUnit;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${p.formattedDate}</td>
+                <td>${p.modelName}</td>
+                <td>${p.variantNumber}</td>
+                <td>${p.size}</td>
+                <td>${p.dimensions}</td>
+                <td>${p.quantity}</td>
+                <td>${p.itemsPerBox}</td>
+                <td>${totalPrice.toLocaleString()} so‘m</td>
+                <td>${p.status}</td>
+                <td>${p.branch}</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    // ==============================
+    // 4️⃣ YANGI PARTIYA QO‘SHISH
+    // ==============================
+    window.addNewProduction = function () {
+
+        const modelName = document.getElementById("modelName").value.trim();
+        const variantNumber = document.getElementById("variantNumber").value.trim();
+        const size = document.getElementById("size").value.trim();
+        const dimensions = document.getElementById("dimensions").value.trim();
+        const quantity = parseInt(document.getElementById("quantity").value);
+        const itemsPerBox = parseInt(document.getElementById("itemsPerBox").value);
+        const pricePerUnit = parseFloat(document.getElementById("pricePerItem").value);
+        const status = document.getElementById("status").value;
+        const branch = document.getElementById("branch").value;
+
+        if (!modelName || !variantNumber || !size || !dimensions || !quantity || !itemsPerBox || !pricePerUnit || !branch) {
+            alert("Barcha maydonlarni to‘ldiring!");
+            return;
         }
 
-        let dailyChart, sizeChart;
-        function updateStatsAndCharts() {
-            const totalQuantity = productions.reduce((acc, p) => acc + p.quantity, 0);
-            const totalItems = productions.reduce((acc, p) => acc + (p.quantity * p.itemsPerBox), 0);
-            const totalValue = productions.reduce((acc, p) => acc + (p.quantity * p.itemsPerBox * p.pricePerUnit), 0);
-            const inProgressCount = productions.filter(p => p.status === 'in-progress').length;
-
-            document.getElementById('totalQuantity').innerHTML = totalQuantity + ' <small>dona</small>';
-            document.getElementById('totalItems').innerHTML = totalItems + ' <small>dona</small>';
-            document.getElementById('totalValue').innerHTML = totalValue.toLocaleString() + ' <small>so‘m</small>';
-            document.getElementById('inProgressCount').innerHTML = inProgressCount + ' <small>ta partiya</small>';
-
-            const dailyMap = new Map();
-            productions.forEach(p => dailyMap.set(p.formattedDate, (dailyMap.get(p.formattedDate) || 0) + p.quantity));
-            const dailyStats = Array.from(dailyMap, ([_id, totalQuantity]) => ({ _id, totalQuantity }));
-
-            const sizeMap = new Map();
-            productions.forEach(p => sizeMap.set(p.size, (sizeMap.get(p.size) || 0) + p.quantity));
-            const sizeStats = Array.from(sizeMap, ([_id, totalQuantity]) => ({ _id, totalQuantity }));
-
-            if (dailyChart) dailyChart.destroy();
-            const ctxDaily = document.getElementById('dailyChart').getContext('2d');
-            dailyChart = new Chart(ctxDaily, {
-                type: 'line',
-                data: {
-                    labels: dailyStats.map(d => d._id),
-                    datasets: [{
-                        label: 'Ishlab chiqarilgan qoplar',
-                        data: dailyStats.map(d => d.totalQuantity),
-                        borderColor: '#3b82f6',
-                        backgroundColor: 'rgba(59,130,246,0.05)',
-                        tension: 0.2,
-                        pointBackgroundColor: '#2563eb',
-                        pointBorderColor: 'white',
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                        fill: true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, grid: { color: '#e2e8f0' } }, x: { grid: { display: false } } }
-                }
-            });
-
-            if (sizeChart) sizeChart.destroy();
-            const ctxSize = document.getElementById('sizeChart').getContext('2d');
-            sizeChart = new Chart(ctxSize, {
-                type: 'doughnut',
-                data: {
-                    labels: sizeStats.map(s => s._id),
-                    datasets: [{
-                        data: sizeStats.map(s => s.totalQuantity),
-                        backgroundColor: ['#2563eb', '#7c3aed', '#db2777', '#ea580c', '#16a34a'],
-                        borderColor: 'white',
-                        borderWidth: 3,
-                        hoverOffset: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom', labels: { color: '#1e293b', font: { weight: 500 } } } },
-                    cutout: '70%'
-                }
-            });
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = '';
-            productions.slice().reverse().forEach(p => {
-                const totalPrice = p.quantity * p.itemsPerBox * p.pricePerUnit;
-                const formattedPrice = totalPrice.toLocaleString() + ' so‘m';
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${p.formattedDate}</td>
-                    <td>${p.modelName || ''}</td>
-                    <td>${p.variantNumber || ''}</td>
-                    <td>${p.imageUrl ? `<img src="${p.imageUrl}" alt="rasm" class="table-thumb">` : '<span class="no-image">—</span>'}</td>
-                    <td>${p.size}</td>
-                    <td>${p.dimensions || ''}</td>
-                    <td>${p.quantity}</td>
-                    <td>${p.itemsPerBox}</td>
-                    <td>${formattedPrice}</td>
-                    <td><span class="status-badge status-${p.status}">${
-                        p.status === 'pending' ? 'Kutilmoqda' : p.status === 'in-progress' ? 'Jarayonda' : 'Tayyor'
-                    }</span></td>
-                    <td>${p.branch || ''}</td>
-                `;
-                tbody.appendChild(row);
-            });
-        }
-
-        window.addNewProduction = function() {
-            const modelName = document.getElementById('modelName').value.trim();
-            const variantNumber = document.getElementById('variantNumber').value.trim();
-            const size = document.getElementById('size').value.trim();
-            const dimensions = document.getElementById('dimensions').value.trim();
-            const quantity = parseInt(document.getElementById('quantity').value, 10);
-            const itemsPerBox = parseInt(document.getElementById('itemsPerBox').value, 10);
-            const pricePerUnit = parseFloat(document.getElementById('pricePerUnit').value);
-            const status = document.getElementById('status').value;
-            const branch = document.getElementById('branch').value;
-            const fileInput = document.getElementById('image');
-
-            if (!modelName || !variantNumber || !size || !dimensions || isNaN(quantity) || isNaN(itemsPerBox) || isNaN(pricePerUnit) || !branch) {
-                alert('Iltimos barcha maydonlarni to‘ldiring');
-                return;
-            }
-
-            const processImage = () => new Promise(resolve => {
-                if (fileInput.files.length === 0) return resolve(null);
-                const reader = new FileReader();
-                reader.onload = e => resolve(e.target.result);
-                reader.readAsDataURL(fileInput.files[0]);
-            });
-
-            processImage().then(imageBase64 => {
-                const newProd = {
-                    id: productions.length + 1,
-                    formattedDate: new Date().toISOString().slice(0,10),
-                    modelName,
-                    variantNumber,
-                    size,
-                    dimensions,
-                    quantity,
-                    itemsPerBox,
-                    pricePerUnit,
-                    status,
-                    branch,
-                    imageUrl: imageBase64 || null
-                };
-                productions.push(newProd);
-                saveToStorage();
-                renderTable();
-                updateStatsAndCharts();
-
-                document.getElementById('productionForm').reset();
-                document.getElementById('status').value = 'in-progress';
-                document.getElementById('branch').value = '';
-            });
+        const newProduction = {
+            id: Date.now(), // 🔐 takrorlanmaydi
+            formattedDate: new Date().toISOString().slice(0, 10),
+            modelName,
+            variantNumber,
+            size,
+            dimensions,
+            quantity,
+            itemsPerBox,
+            pricePerUnit,
+            status,
+            branch
         };
+
+        productions.push(newProduction);
+        saveProductions(productions);
 
         renderTable();
         updateStatsAndCharts();
-    })();
+
+        document.getElementById("productionForm").reset();
+    };
+
+    // ==============================
+    // 5️⃣ SAHIFA YUKLANGANDA
+    // ==============================
+    renderTable();
+    updateStatsAndCharts();
+
+})();
+
 </script>
 </body>
 </html>
